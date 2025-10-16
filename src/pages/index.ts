@@ -3,5 +3,6 @@
  */
 export { GameDevelopmentPage } from './GameDevelopmentPage';
 export { GameSelectePage } from './GameSelectePage';
+export { HelpPage } from './HelpPage';
 
 

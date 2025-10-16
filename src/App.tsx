@@ -18,7 +18,7 @@ const App: React.FC = () => {
         <Route path="/development" element={<GameDevelopmentPage />} />
         
         {/* 游戏库页面 */}
-        <Route path="/library" element={<GameSelectePage />} />
+        <Route path="/gameselect" element={<GameSelectePage />} />
         
         {/* 其他页面路由（预留） */}
         {/* <Route path="/library" element={<GameLibraryPage />} /> */}
