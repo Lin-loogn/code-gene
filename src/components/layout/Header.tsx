@@ -4,10 +4,23 @@
  */
 import React from 'react';
 import { Gamepad2, Home, Star, Trophy, HelpCircle, Bell } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export const Header: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+  };
+
+  // 根据当前路径确定哪个按钮应该激活
+  const isActive = (path: string) => {
+    return location.pathname === path;
+  };
+
   return (
-    <header className="flex-shrink-0 bg-primary/90 border-b-4 border-secondary rounded-b-3xl px-8 py-4 shadow-lg z-50">
+    <header className="flex-shrink-0 bg-gradient-to-r from-primary via-primary to-primary-600 border-b-4 border-secondary px-8 py-4 shadow-lg z-50">
       <div className="flex items-center justify-between">
         {/* Logo和标题 */}
         <div className="flex items-center gap-4">
@@ -19,10 +32,29 @@ export const Header: React.FC = () => {
         
         {/* 快速导航 */}
         <nav className="hidden md:flex items-center space-x-4">
-          <NavButton icon={Home} label="首页" active />
-          <NavButton icon={Star} label="我的游戏" />
-          <NavButton icon={Trophy} label="游戏库" />
-          <NavButton icon={HelpCircle} label="帮助" />
+          <NavButton 
+            icon={Home} 
+            label="首页" 
+            active={false}
+            onClick={() => handleNavigation('/development')}
+          />
+          <NavButton 
+            icon={Trophy} 
+            label="游戏库" 
+            active={isActive('/library')}
+            onClick={() => handleNavigation('/library')}
+          />
+          <NavButton 
+            icon={Star} 
+            label="游戏开发" 
+            active={isActive('/development')}
+            onClick={() => handleNavigation('/development')}
+          />
+          <NavButton 
+            icon={HelpCircle} 
+            label="帮助" 
+            onClick={() => handleNavigation('/help')}
+          />
         </nav>
         
         {/* 用户区域 */}
@@ -47,11 +79,13 @@ interface NavButtonProps {
   icon: React.ElementType;
   label: string;
   active?: boolean;
+  onClick?: () => void;
 }
 
-const NavButton: React.FC<NavButtonProps> = ({ icon: Icon, label, active }) => {
+const NavButton: React.FC<NavButtonProps> = ({ icon: Icon, label, active, onClick }) => {
   return (
     <button
+      onClick={onClick}
       className={`
         flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm
         transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5
