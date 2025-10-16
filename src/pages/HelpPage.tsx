@@ -1,8 +1,13 @@
 import React from 'react';
+import { Header } from '@/components/layout/Header';
 
 export const HelpPage: React.FC = () => {
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-light">
+      {/* 头部 - 复用顶部导航栏 */}
+      <Header />
+      
+      {/* 主内容区 */}
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="text-center">
           <div className="text-8xl mb-8">❓</div>

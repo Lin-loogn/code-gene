@@ -4,28 +4,30 @@
  */
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HomePage } from '@/pages/HomePage';
 import { GameSelectePage } from '@/pages/GameSelectePage';
 import { GameDevelopmentPage } from '@/pages/GameDevelopmentPage';
+import { HelpPage } from '@/pages/HelpPage';
 
 const App: React.FC = () => {
   return (
     <Router>
       <Routes>
-        {/* 默认重定向到游戏开发页面 */}
-        <Route path="/" element={<Navigate to="/development" replace />} />
+        {/* 首页 */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/home" element={<HomePage />} />
+        
+        {/* 游戏库页面 */}
+        <Route path="/select" element={<GameSelectePage />} />
         
         {/* 游戏开发页面 */}
         <Route path="/development" element={<GameDevelopmentPage />} />
         
-        {/* 游戏库页面 */}
-        <Route path="/gameselect" element={<GameSelectePage />} />
+        {/* 帮助页面 */}
+        <Route path="/help" element={<HelpPage />} />
         
-        {/* 其他页面路由（预留） */}
-        {/* <Route path="/library" element={<GameLibraryPage />} /> */}
-        {/* <Route path="/help" element={<HelpPage />} /> */}
-        
-        {/* 404 页面 */}
-        <Route path="*" element={<Navigate to="/select" replace />} />
+        {/* 404 页面 - 重定向到首页 */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

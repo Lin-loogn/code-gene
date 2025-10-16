@@ -35,14 +35,14 @@ export const Header: React.FC = () => {
           <NavButton 
             icon={Home} 
             label="首页" 
-            active={false}
-            onClick={() => handleNavigation('/development')}
+            active={isActive('/') || isActive('/home')}
+            onClick={() => handleNavigation('/')}
           />
           <NavButton 
             icon={Trophy} 
             label="游戏库" 
-            active={isActive('/gameselect')}
-            onClick={() => handleNavigation('/gameselect')}
+            active={isActive('/select')}
+            onClick={() => handleNavigation('/select')}
           />
           <NavButton 
             icon={Star} 
@@ -53,6 +53,7 @@ export const Header: React.FC = () => {
           <NavButton 
             icon={HelpCircle} 
             label="帮助" 
+            active={isActive('/help')}
             onClick={() => handleNavigation('/help')}
           />
         </nav>
