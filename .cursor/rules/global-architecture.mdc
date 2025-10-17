@@ -1,0 +1,499 @@
+---
+alwaysApply: true
+description: 全局架构规范和开发原则
+---
+
+# 代码游戏智能体 - 全局架构规范
+
+## 📋 项目概述
+
+这是一个**少儿编程启蒙工具**，让孩子通过自然语言创造游戏。
+
+**技术栈**：
+- React 18 + TypeScript
+- Vite 构建工具
+- Tailwind CSS 样式
+- Zustand 状态管理
+- React Router v7 路由
+- Phaser 游戏引擎
+- Axios HTTP 客户端
+- Lucide React 图标库
+
+---
+
+## 🎯 核心开发原则（必须严格遵守）
+
+### 1️⃣ **单一职责原则 (Single Responsibility Principle)**
+
+每个文件/组件/函数只负责**一件事情**：
+
+✅ **正确示例**：
+```typescript
+// ✅ GameCard.tsx - 只负责展示单个游戏卡片
+export const GameCard: React.FC<GameCardProps> = ({ game, onPlay, onEdit }) => {
+  return <div>...</div>;
+};
+
+// ✅ useGameStore.ts - 只负责游戏状态管理
+export const useGameStore = create<GameStore>((set) => ({
+  currentGame: null,
+  setCurrentGame: (game) => set({ currentGame: game }),
+}));
+```
+
+❌ **错误示例**：
+```typescript
+// ❌ GamePage.tsx - 同时处理UI、状态、API、路由逻辑（过于臃肿）
+export const GamePage = () => {
+  // 包含了数据获取、状态管理、UI渲染、事件处理、路由跳转等多个职责
+  const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(false);
+  
+  const fetchGames = async () => { /* API调用 */ };
+  const handleDelete = () => { /* 删除逻辑 */ };
+  const handleEdit = () => { /* 编辑逻辑 */ };
+  
+  return <div>复杂的UI和业务逻辑混在一起</div>;
+};
+```
+
+**拆分策略**：
+- **页面组件** (`pages/`)：只负责布局和组合子组件
+- **UI组件** (`components/`)：只负责展示和交互
+- **状态管理** (`store/`)：只负责状态逻辑
+- **API服务** (`services/`)：只负责数据请求
+- **工具函数** (`utils/`)：只负责纯函数逻辑
+- **类型定义** (`types/`)：只负责类型声明
+
+---
+
+### 2️⃣ **组件可复用原则**
+
+组件应该是**通用的、可配置的、独立的**：
+
+✅ **正确示例**：
+```typescript
+// ✅ 可复用的对话气泡组件
+interface DialogueBubbleProps {
+  message: string;
+  variant?: 'default' | 'success' | 'warning' | 'info';
+  showTail?: boolean;
+  onClose?: () => void;
+}
+
+export const DialogueBubble: React.FC<DialogueBubbleProps> = ({
+  message,
+  variant = 'default',
+  showTail = true,
+  onClose
+}) => {
+  // 通过props配置，可在多处复用
+  return <div className={variantStyles[variant]}>...</div>;
+};
+```
+
+❌ **错误示例**：
+```typescript
+// ❌ 硬编码、耦合度高、无法复用
+export const HomeDialogueBubble = () => {
+  // 硬编码消息内容
+  const message = "欢迎来到首页！";
+  // 硬编码样式
+  return <div className="bg-yellow-100">欢迎来到首页！</div>;
+};
+
+export const GameDialogueBubble = () => {
+  // 相似代码重复写一遍
+  const message = "开始游戏！";
+  return <div className="bg-blue-100">开始游戏！</div>;
+};
+```
+
+**复用策略**：
+1. **提取通用逻辑到自定义Hook**
+2. **通过props传递配置和回调**
+3. **使用组合模式而非继承**
+4. **避免硬编码，使用常量和配置**
+
+---
+
+### 3️⃣ **文件大小限制（避免臃肿）**
+
+**严格限制**：
+- 单个组件文件：**≤ 200 行**
+- 单个页面文件：**≤ 300 行**
+- 单个工具文件：**≤ 150 行**
+- 单个Hook文件：**≤ 100 行**
+
+**超过限制时的拆分方法**：
+1. **提取子组件**：将复杂UI拆分为多个小组件
+2. **提取自定义Hook**：将状态逻辑和副作用分离
+3. **提取工具函数**：将纯函数逻辑独立
+4. **按功能模块拆分**：相关组件放在同一目录
+
+---
+
+## 📁 项目结构规范
+
+```
+src/
+├── pages/              # 页面组件（路由级别）
+│   ├── HomePage.tsx           # 首页
+│   ├── GameDevelopmentPage.tsx # 游戏开发页
+│   └── GamePlayPage.tsx       # 游戏游玩页
+│
+├── components/         # UI组件（按功能模块划分）
+│   ├── chat/          # 聊天相关组件
+│   │   ├── ChatPanel.tsx
+│   │   ├── MessageList.tsx
+│   │   └── MessageInput.tsx
+│   ├── game/          # 游戏面板组件
+│   ├── gameLibrary/   # 游戏库组件
+│   ├── gameplay/      # 游戏游玩组件
+│   ├── home/          # 首页组件
+│   ├── layout/        # 布局组件（Header等）
+│   └── mascot/        # 吉祥物组件
+│
+├── store/             # Zustand状态管理
+│   ├── useChatStore.ts
+│   ├── useGameStore.ts
+│   └── useGamePlayStore.ts
+│
+├── services/          # API服务
+│   ├── gameApi.ts
+│   └── gameRunner.ts
+│
+├── types/             # TypeScript类型定义
+│   ├── index.ts       # 通用类型
+│   └── gameplay.ts    # 游戏游玩类型
+│
+├── utils/             # 工具函数
+│   ├── constants.ts   # 常量
+│   ├── helpers.ts     # 辅助函数
+│   └── gameDialogues.ts # 对话文案
+│
+├── assets/            # 静态资源
+│   └── images/
+│
+├── App.tsx            # 应用根组件（路由配置）
+├── main.tsx           # 应用入口
+└── index.css          # 全局样式
+```
+
+---
+
+## 🎨 组件设计规范
+
+### 组件命名规范
+
+```typescript
+// ✅ 正确：清晰的命名反映组件职责
+export const GameCard: React.FC<GameCardProps> = () => {};
+export const MessageList: React.FC<MessageListProps> = () => {};
+export const GameLibraryPage: React.FC = () => {};
+
+// ❌ 错误：模糊的命名
+export const Component1: React.FC = () => {};
+export const MyComponent: React.FC = () => {};
+export const Temp: React.FC = () => {};
+```
+
+### 组件文件结构
+
+每个组件文件应遵循以下结构：
+
+```typescript
+/**
+ * 组件名称
+ * 单一职责：明确说明这个组件的职责
+ */
+import React from 'react';
+// 其他导入...
+
+// 1. 类型定义
+interface ComponentProps {
+  // ...
+}
+
+// 2. 常量定义
+const CONSTANTS = {};
+
+// 3. 组件实现
+export const Component: React.FC<ComponentProps> = ({
+  // props解构
+}) => {
+  // 3.1 状态和Hooks
+  const [state, setState] = useState();
+  
+  // 3.2 事件处理函数
+  const handleClick = () => {};
+  
+  // 3.3 副作用
+  useEffect(() => {}, []);
+  
+  // 3.4 渲染逻辑
+  return (
+    <div>
+      {/* JSX */}
+    </div>
+  );
+};
+```
+
+### 模块导出规范
+
+每个功能模块应有 `index.ts` 统一导出：
+
+```typescript
+// components/gameLibrary/index.ts
+export { GameLibrary } from './GameLibrary';
+export { GameCard } from './GameCard';
+export { GameTabButtons } from './GameTabButtons';
+```
+
+---
+
+## 🏪 状态管理规范（Zustand）
+
+### Store 设计原则
+
+1. **按功能拆分Store**，不要把所有状态放在一个Store
+2. **每个Store只管理相关的状态**
+3. **Actions命名清晰**，反映操作意图
+
+```typescript
+// ✅ 正确：职责清晰的Store
+export const useGameStore = create<GameStore>((set, get) => ({
+  // 状态
+  currentGame: null,
+  gameHistory: [],
+  
+  // 操作（命名清晰）
+  setCurrentGame: (game) => set({ currentGame: game }),
+  addToHistory: (game) => set((state) => ({
+    gameHistory: [game, ...state.gameHistory]
+  })),
+  clearCurrentGame: () => set({ currentGame: null }),
+}));
+
+// ❌ 错误：职责不清、命名模糊
+export const useAppStore = create((set) => ({
+  game: null,
+  chat: null,
+  ui: null,
+  user: null,
+  // 所有状态混在一起
+  update: (data) => set(data), // 操作太泛化
+}));
+```
+
+---
+
+## 🎭 样式规范（Tailwind CSS）
+
+### 童趣风格设计原则
+
+项目面向儿童，样式应体现：
+- **明亮色彩**：天空蓝、柠檬黄、薄荷绿、珊瑚粉
+- **圆润形状**：大圆角（`rounded-2xl`、`rounded-3xl`、`rounded-full`）
+- **柔和阴影**：`shadow-lg`、`shadow-xl`、`shadow-2xl`
+- **动画效果**：`animate-bounce`、`animate-pulse`、`animate-float`
+- **可爱元素**：emoji、卡通装饰、渐变色
+
+### Tailwind 使用规范
+
+```typescript
+// ✅ 正确：使用Tailwind类名，保持一致性
+<button className="px-4 py-2 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-full shadow-lg transition-all">
+  点击我
+</button>
+
+// ❌ 错误：混用内联样式
+<button style={{ background: 'blue', padding: '8px' }}>
+  点击我
+</button>
+```
+
+### 响应式设计
+
+使用 Tailwind 响应式前缀：
+```typescript
+<div className="text-sm sm:text-base lg:text-lg xl:text-xl">
+  响应式文字
+</div>
+
+<div className="w-full sm:w-1/2 lg:w-1/3">
+  响应式宽度
+</div>
+```
+
+---
+
+## 🔧 TypeScript 规范
+
+### 类型定义规范
+
+1. **优先使用 interface 而非 type**（用于对象类型）
+2. **导出所有公共类型**
+3. **避免使用 any**，必要时使用 unknown
+4. **为所有 props 定义接口**
+
+```typescript
+// ✅ 正确
+export interface GameConfig {
+  id: string;
+  title: string;
+  description: string;
+  code: string;
+}
+
+export interface GameCardProps {
+  game: GameLibraryItem;
+  onPlay: (game: GameLibraryItem) => void;
+  onEdit: (game: GameLibraryItem) => void;
+}
+
+// ❌ 错误
+const game: any = {}; // 不要使用any
+type Props = { data: any }; // 类型太宽松
+```
+
+### 导入路径规范
+
+使用路径别名（已配置）：
+
+```typescript
+// ✅ 正确：使用路径别名
+import { GameCard } from '@/components/gameLibrary';
+import { useGameStore } from '@/store/useGameStore';
+import { GameConfig } from '@/types';
+import { cn } from '@/utils/helpers';
+
+// ❌ 错误：相对路径过长
+import { GameCard } from '../../../components/gameLibrary/GameCard';
+```
+
+---
+
+## 📝 代码注释规范
+
+### 文件头注释
+
+每个文件必须有清晰的职责说明：
+
+```typescript
+/**
+ * 游戏卡片组件
+ * 单一职责：展示单个游戏的信息和操作按钮
+ */
+```
+
+### 函数注释
+
+复杂函数需要注释说明：
+
+```typescript
+/**
+ * 处理游戏启动
+ * @param game - 要启动的游戏对象
+ */
+const handlePlay = (game: GameLibraryItem) => {
+  // 实现逻辑
+};
+```
+
+### 区块注释
+
+使用注释分隔代码区块：
+
+```typescript
+return (
+  <div>
+    {/* 头部区域 */}
+    <Header />
+    
+    {/* 主内容区 */}
+    <main>
+      {/* 左侧面板 */}
+      <aside>...</aside>
+      
+      {/* 右侧内容 */}
+      <section>...</section>
+    </main>
+  </div>
+);
+```
+
+---
+
+## 🚀 性能优化规范
+
+### 1. 使用 React.memo 优化渲染
+
+```typescript
+export const GameCard = React.memo<GameCardProps>(({ game, onPlay }) => {
+  // 组件实现
+});
+```
+
+### 2. 使用 useCallback 缓存回调
+
+```typescript
+const handlePlay = useCallback((game: GameLibraryItem) => {
+  navigate(`/play/${game.id}`);
+}, [navigate]);
+```
+
+### 3. 使用 useMemo 缓存计算结果
+
+```typescript
+const filteredGames = useMemo(() => {
+  return games.filter(g => g.type === activeTab);
+}, [games, activeTab]);
+```
+
+### 4. 避免在渲染中创建函数
+
+```typescript
+// ❌ 错误：每次渲染都创建新函数
+<button onClick={() => handleClick(item.id)}>
+
+// ✅ 正确：使用useCallback
+const handleClick = useCallback((id: string) => {}, []);
+<button onClick={() => handleClick(item.id)}>
+```
+
+---
+
+## 🧪 代码质量检查清单
+
+在提交代码前，确保：
+
+- [ ] 每个组件/函数只有一个职责
+- [ ] 组件是可复用的，通过props配置
+- [ ] 文件大小在限制范围内（组件≤200行，页面≤300行）
+- [ ] 使用了TypeScript类型定义
+- [ ] 使用了路径别名导入
+- [ ] 有清晰的注释说明职责
+- [ ] 样式使用Tailwind CSS
+- [ ] 遵循童趣设计风格
+- [ ] 没有linter错误
+- [ ] 代码格式化正确
+
+---
+
+## 🔄 重构信号
+
+当出现以下情况时，需要重构：
+
+1. **文件超过行数限制** → 拆分组件/提取Hook
+2. **组件职责不清** → 按职责拆分
+3. **代码重复** → 提取可复用组件/函数
+4. **props过多（>5个）** → 考虑组合或分组
+5. **嵌套层级过深（>3层）** → 提取子组件
+6. **逻辑复杂难以理解** → 添加注释或重构
+7. **测试困难** → 职责不清晰，需要拆分
+
+---
+
+**记住：保持简单、保持专注、保持可维护！**

@@ -1,10 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useGameStore } from '@/store/useGameStore';
-import { loadGameInIframe, reloadGame, setupGameErrorHandler } from '@/services/gameRunner';
-import { RefreshCw, Loader2 } from 'lucide-react';
+import { loadGameInIframe, setupGameErrorHandler, reloadGame } from '@/services/gameRunner';
+import { Loader2 } from 'lucide-react';
 import animeSkyBackground from '../../assets/images/bg01.jpeg';
 
-export const GameDisplay: React.FC = () => {
+interface GameDisplayProps {
+  showHeader?: boolean;
+}
+
+export const GameDisplay: React.FC<GameDisplayProps> = () => {
   const { currentGame, updateGameStatus } = useGameStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   
@@ -47,25 +51,7 @@ export const GameDisplay: React.FC = () => {
   
   
   return (
-    <div className="relative w-full h-full bg-white rounded-3xl shadow-game border-4 border-indigo-300 overflow-hidden flex flex-col transform hover:shadow-4xl transition-shadow duration-300">
-      {/* 游戏头部 - 浅蓝紫色 */}
-      <div className="flex-shrink-0 bg-gradient-to-r from-indigo-400 to-purple-400 text-white p-4 flex justify-between items-center border-b-4 border-indigo-300 shadow-lg">
-        <h2 className="text-lg font-bold">
-          {currentGame?.config.title || "暂无游戏运行"}
-        </h2>
-        <div className="flex gap-2">
-          <button className="bg-white text-dark hover:bg-light px-3 py-1.5 rounded-full transition-all shadow-md flex items-center gap-2 text-sm transform hover:-translate-y-0.5">
-            <span>▶</span> 运行
-          </button>
-          <button 
-            onClick={handleReload}
-            className="bg-accent text-white hover:bg-accent/90 px-3 py-1.5 rounded-full transition-all shadow-md flex items-center gap-2 text-sm transform hover:-translate-y-0.5"
-          >
-            <RefreshCw className="w-4 h-4" /> 重启
-          </button>
-        </div>
-      </div>
-      
+    <div className="relative w-full h-full flex flex-col">
       {/* 游戏内容区 */}
       <div 
         className="flex-1 relative flex items-center justify-center"
@@ -76,8 +62,8 @@ export const GameDisplay: React.FC = () => {
           backgroundRepeat: 'no-repeat'
         }}
       >
-        {/* 半透明覆盖层 */}
-        <div className="absolute inset-0 bg-light/60"></div>
+        {/* 渐变覆盖层 - 增强对比度 */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/70 via-cyan-50/60 to-indigo-50/70"></div>
         {/* 16:9 游戏显示区域 - 直角，高度占满，宽度按比例 */}
         <div className="relative bg-black overflow-hidden shadow-2xl" style={{ 
           height: '100%',
@@ -92,25 +78,33 @@ export const GameDisplay: React.FC = () => {
             sandbox="allow-scripts allow-same-origin"
           />
           
-          {/* 加载状态遮罩 */}
+          {/* 加载状态遮罩 - 童趣风格 */}
           {currentGame?.status === 'loading' && (
-            <div className="absolute inset-0 bg-gray-900 bg-opacity-90 flex flex-col items-center justify-center">
-              <Loader2 className="w-16 h-16 text-primary animate-spin mb-4" />
-              <p className="text-white text-lg">游戏正在加载中...</p>
+            <div className="absolute inset-0 bg-gradient-to-br from-sky-900/95 to-blue-900/95 flex flex-col items-center justify-center">
+              <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-2xl mb-6 animate-bounce">
+                <span className="text-6xl">🤖</span>
+              </div>
+              <Loader2 className="w-16 h-16 text-white animate-spin mb-4" />
+              <p className="text-white text-2xl font-bold font-kids mb-2">小机器人正在生成你的游戏...</p>
+              <p className="text-white/80 text-lg">✨ 马上就好啦！✨</p>
             </div>
           )}
           
-          {/* 错误状态 */}
+          {/* 错误状态 - 温柔儿童化 */}
           {currentGame?.status === 'error' && (
-            <div className="absolute inset-0 bg-red-900 bg-opacity-90 flex flex-col items-center justify-center">
-              <div className="text-6xl mb-4">😢</div>
-              <p className="text-white text-lg mb-4">{currentGame.error || '游戏加载失败'}</p>
-              <button
-                onClick={handleReload}
-                className="px-6 py-3 bg-white text-red-900 rounded-xl font-medium hover:bg-gray-100 transition-colors"
-              >
-                重试
-              </button>
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-100/98 to-red-100/98 flex flex-col items-center justify-center p-8">
+              <div className="bg-white rounded-3xl px-10 py-8 shadow-2xl border-4 border-orange-300 text-center max-w-md">
+                <div className="text-7xl mb-6 animate-bounce">🌌</div>
+                <p className="text-2xl font-bold text-gray-800 mb-4 font-kids">哎呀，小机器人断开了宇宙信号～</p>
+                <p className="text-lg text-gray-600 mb-6">{currentGame.error || '游戏暂时无法启动'}</p>
+                <p className="text-base text-gray-500 mb-6">请帮我再试一次好吗？</p>
+                <button
+                  onClick={handleReload}
+                  className="px-8 py-4 bg-gradient-to-br from-orange-400 to-red-400 text-white font-bold text-xl rounded-full hover:from-orange-500 hover:to-red-500 transition-all shadow-xl transform hover:scale-110 border-4 border-white"
+                >
+                  🔄 再试一次
+                </button>
+              </div>
             </div>
           )}
         </div>

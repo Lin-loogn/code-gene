@@ -91,12 +91,12 @@ export const ChatPanel: React.FC = () => {
   
   return (
     <div className="flex flex-col h-full">
-      {/* 整体聊天卡片 - 童趣风格 */}
-      <div className="flex flex-col h-full bg-white rounded-3xl shadow-2xl border-[3px] border-cyan-500 overflow-hidden transform hover:shadow-3xl transition-shadow duration-300">
-        {/* 头部 - 浅蓝绿色固定置顶 */}
-        <div className="flex-shrink-0 bg-gradient-to-r from-cyan-400 to-blue-400 text-white p-4 text-center border-b-[2px] border-cyan-500 shadow-lg">
-          <h2 className="text-lg font-bold drop-shadow-md">和AI小助手聊天吧</h2>
-          <p className="text-sm text-white/90 mt-1">告诉它你想做什么游戏</p>
+      {/* 整体聊天卡片 - 童趣对话气泡风格 */}
+      <div className="flex flex-col h-full bg-white rounded-[28px] shadow-2xl border-[6px] border-sky-300 overflow-hidden transform hover:shadow-3xl transition-all duration-300">
+        {/* 顶部标题区域 */}
+        <div className="flex-shrink-0 bg-gradient-to-br from-sky-400 via-blue-400 to-cyan-400 text-white p-6 text-center border-b-4 border-sky-500 shadow-lg">
+          <h2 className="text-2xl font-bold drop-shadow-lg mb-2 font-kids">和AI小助手聊聊天吧</h2>
+          <p className="text-base text-white/95 font-medium">告诉它你想做什么游戏</p>
         </div>
         
         {/* 消息列表 - 可滚动区域 */}

@@ -35,11 +35,11 @@ const gameControls = [
 
 // 最近编辑的游戏（模拟数据）
 const recentGames = [
-  { id: '1', name: '超级跳跃冒险', lastEdit: '2小时前' },
-  { id: '2', name: '太空射击大战', lastEdit: '1天前' },
-  { id: '3', name: '魔法学院', lastEdit: '3天前' },
-  { id: '4', name: '机器人保卫战', lastEdit: '1周前' },
-  { id: '5', name: '彩虹消除', lastEdit: '2周前' }
+  { id: '1', name: '超级跳跃冒险', emoji: '🦘', lastEdit: '2小时前' },
+  { id: '2', name: '太空射击大战', emoji: '🚀', lastEdit: '1天前' },
+  { id: '3', name: '魔法学院', emoji: '🔮', lastEdit: '3天前' },
+  { id: '4', name: '机器人保卫战', emoji: '🤖', lastEdit: '1周前' },
+  { id: '5', name: '彩虹消除', emoji: '🌈', lastEdit: '2周前' }
 ];
 
 /**

@@ -5,7 +5,7 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { FixedMascotPanel } from '@/components/mascot';
-import { GameTabButtons, GameLibrary } from '@/components/gameLibrary';
+import { GameLibrary } from '@/components/gameLibrary';
 import { GameType, GameLibraryItem } from '@/types';
 
 export const GameLibraryPage: React.FC = () => {
@@ -296,17 +296,7 @@ export const GameLibraryPage: React.FC = () => {
         
         {/* 右侧游戏库区域 - 占2/3宽度 */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* 切换按钮 */}
-          <div className="flex-shrink-0 mb-6 flex justify-center">
-            <div className="w-1/2">
-              <GameTabButtons 
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-              />
-            </div>
-          </div>
-          
-          {/* 游戏库展示 */}
+          {/* 游戏库展示 - 包含标签切换 */}
           <div className="flex-1 overflow-hidden">
             <GameLibrary
               games={filteredGames}
@@ -317,6 +307,8 @@ export const GameLibraryPage: React.FC = () => {
               scrollTop={scrollPositions[activeTab]}
               onScrollChange={handleScrollChange}
               gameType={activeTab}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
             />
           </div>
         </div>

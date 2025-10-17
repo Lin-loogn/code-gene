@@ -3,8 +3,9 @@
  * 单一职责：展示游戏列表，处理滚动和布局
  */
 import React, { useRef, useEffect, useCallback } from 'react';
-import { GameLibraryItem } from '@/types';
+import { GameLibraryItem, GameType } from '@/types';
 import { GameCard } from './GameCard';
+import { GameTabButtons } from './GameTabButtons';
 import bg02Image from '@/assets/images/bg02.jpg';
 import bg03Image from '@/assets/images/bg03.jpg';
 
@@ -17,6 +18,8 @@ interface GameLibraryProps {
   scrollTop?: number;
   onScrollChange?: (scrollTop: number) => void;
   gameType?: 'my' | 'system'; // 添加游戏类型参数
+  activeTab: GameType; // 当前激活的标签
+  onTabChange: (tab: GameType) => void; // 标签切换回调
 }
 
 export const GameLibrary: React.FC<GameLibraryProps> = ({
@@ -27,7 +30,9 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
   onDelete,
   scrollTop = 0,
   onScrollChange,
-  gameType = 'my'
+  gameType = 'my',
+  activeTab,
+  onTabChange
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isScrollingProgrammatically = useRef(false);
@@ -93,18 +98,21 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
     >
       {/* 背景遮罩层，增加透明度 */}
       <div className="absolute inset-0 bg-white/60 backdrop-blur-sm"></div>
-      {/* 容器头部 */}
-      <div className="relative z-10 bg-gradient-to-r from-cyan-400/90 to-blue-400/90 text-white py-3 px-4 text-center border-b-2 border-cyan-500/80">
-        <h2 className="text-lg font-bold">游戏库</h2>
-        <p className="text-xs text-white/90 mt-0.5">
-          共 {games.length} 个游戏
-        </p>
+      
+      {/* 标签切换按钮 */}
+      <div className="relative z-10 px-6 pt-6 pb-6 flex justify-center">
+        <div className="w-2/3">
+          <GameTabButtons 
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+          />
+        </div>
       </div>
 
       {/* 游戏网格容器 */}
       <div 
         ref={scrollContainerRef}
-        className="relative z-10 flex-1 overflow-y-auto p-6"
+        className="relative z-10 flex-1 overflow-y-auto px-6 pb-6"
         onScroll={handleScroll}
       >
         {games.length === 0 ? (
