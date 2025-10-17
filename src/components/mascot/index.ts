@@ -1,0 +1,1 @@
+export { MascotPanel } from './MascotPanel';

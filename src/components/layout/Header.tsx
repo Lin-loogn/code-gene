@@ -47,8 +47,8 @@ export const Header: React.FC = () => {
           <NavButton 
             icon={Star} 
             label="游戏开发" 
-            active={isActive('/development')}
-            onClick={() => handleNavigation('/development')}
+            active={isActive('/config')}
+            onClick={() => handleNavigation('/config')}
           />
           <NavButton 
             icon={HelpCircle} 
