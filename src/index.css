@@ -64,6 +64,18 @@
   .delay-200 {
     animation-delay: 0.2s;
   }
+
+  .delay-500 {
+    animation-delay: 0.5s;
+  }
+
+  .delay-1000 {
+    animation-delay: 1s;
+  }
+
+  .delay-2000 {
+    animation-delay: 2s;
+  }
 }
 
 /* 基础样式重置 */
@@ -121,6 +133,33 @@
 html,
 body,
 #root {
-  @apply w-full h-full m-0 p-0 overflow-hidden;
+  @apply w-full h-full m-0 p-0;
+}
+
+/* 首页专用滚动条样式 */
+@layer utilities {
+  .homepage-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .homepage-scrollbar::-webkit-scrollbar-track {
+    @apply bg-sky-50/50 rounded-full;
+  }
+
+  .homepage-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-gradient-to-b from-sky-300 to-cyan-400 rounded-full shadow-sm;
+    transition: all 0.2s ease;
+  }
+
+  .homepage-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply from-sky-400 to-cyan-500;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+  }
+
+  /* Firefox滚动条 */
+  .homepage-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.sky.300') theme('colors.sky.50');
+  }
 }
 

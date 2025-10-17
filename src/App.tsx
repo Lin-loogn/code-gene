@@ -9,6 +9,7 @@ import { GameSelectePage } from '@/pages/GameSelectePage';
 import { GameDevelopmentPage } from '@/pages/GameDevelopmentPage';
 import { DevelopmentConfigPage } from '@/pages/DevelopmentConfigPage';
 import { HelpPage } from '@/pages/HelpPage';
+import { GamePlayPage } from '@/pages/GamePlayPage';
 
 const App: React.FC = () => {
   return (
@@ -26,6 +27,9 @@ const App: React.FC = () => {
         
         {/* 游戏开发页面 */}
         <Route path="/development" element={<GameDevelopmentPage />} />
+        
+        {/* 游戏游玩页面 */}
+        <Route path="/play/:gameId" element={<GamePlayPage />} />
         
         {/* 帮助页面 */}
         <Route path="/help" element={<HelpPage />} />

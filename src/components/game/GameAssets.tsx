@@ -49,9 +49,9 @@ export const GameAssets: React.FC = () => {
   // 加载状态
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-full">
-        <Loader2 className="w-12 h-12 text-primary-400 animate-spin mb-4" />
-        <p className="text-gray-500">加载素材中...</p>
+      <div className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-blue-50 via-cyan-50 to-indigo-50">
+        <Loader2 className="w-16 h-16 text-primary animate-spin mb-4" />
+        <p className="text-primary font-medium text-lg">加载素材中...</p>
       </div>
     );
   }
@@ -59,12 +59,12 @@ export const GameAssets: React.FC = () => {
   // 错误状态
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-full">
+      <div className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-blue-50 via-cyan-50 to-indigo-50">
         <div className="text-6xl mb-4">😢</div>
-        <p className="text-gray-500 mb-4">{error}</p>
+        <p className="text-gray-600 mb-6 text-lg">{error}</p>
         <button
           onClick={loadAssets}
-          className="px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors"
+          className="px-8 py-3 bg-gradient-to-r from-primary to-secondary text-white font-bold rounded-full hover:shadow-xl transition-all transform hover:-translate-y-1"
         >
           重试
         </button>
@@ -73,33 +73,31 @@ export const GameAssets: React.FC = () => {
   }
   
   return (
-    <div className="h-full flex flex-col bg-white rounded-2xl shadow-card">
-      {/* 头部 - 蓝色渐变 */}
-      <div className="flex-shrink-0 bg-gradient-to-r from-primary-500 to-accent-500 px-6 py-4 rounded-t-2xl">
-        <div className="flex items-center justify-between">
-          <div className="text-white">
-            <h3 className="text-lg font-bold">游戏素材库</h3>
-            <p className="text-sm text-white/90">共 {assets.length} 个素材</p>
-          </div>
-          
-          {/* 上传按钮（预留） */}
-          <button
-            className="flex items-center gap-2 px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-xl transition-all disabled:opacity-40"
-            disabled
-            title="功能开发中"
-          >
-            <Upload className="w-4 h-4" />
-            <span className="text-sm">上传素材</span>
-          </button>
+    <div className="h-full flex flex-col bg-gradient-to-br from-blue-50 via-cyan-50 to-indigo-50">
+      {/* 操作栏 */}
+      <div className="flex-shrink-0 px-6 py-4 flex items-center justify-between">
+        <div>
+          <p className="text-sm text-primary/70 font-medium">共 {assets.length} 个素材</p>
         </div>
+        
+        {/* 上传按钮（预留） */}
+        <button
+          className="flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-primary/30 text-primary font-bold rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/5 shadow-md"
+          disabled
+          title="功能开发中"
+        >
+          <Upload className="w-4 h-4" />
+          <span className="text-sm">上传素材</span>
+        </button>
       </div>
       
       {/* 素材网格 */}
-      <div className="flex-1 overflow-y-auto p-6 bg-neutral-50 rounded-b-2xl">
+      <div className="flex-1 overflow-y-auto px-6 pb-6">
         {assets.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-neutral-400">
-            <Package className="w-16 h-16 mb-4" />
-            <p>暂无素材</p>
+          <div className="flex flex-col items-center justify-center h-full text-gray-400">
+            <Package className="w-20 h-20 mb-4 text-primary/30" />
+            <p className="text-lg font-medium text-gray-500">暂无素材</p>
+            <p className="text-sm text-gray-400 mt-2">上传素材后会在这里显示</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -118,43 +116,45 @@ const AssetCard: React.FC<{ asset: GameAsset }> = ({ asset }) => {
   const Icon = AssetIconMap[asset.type] || Package;
   
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-primary-400 hover:shadow-card transition-all group cursor-pointer">
+    <div className="bg-white rounded-2xl border-3 border-primary/20 overflow-hidden hover:border-primary hover:shadow-xl transition-all group cursor-pointer transform hover:-translate-y-1">
       {/* 缩略图 */}
-      <div className="relative aspect-square bg-neutral-100 flex items-center justify-center overflow-hidden">
+      <div className="relative aspect-square bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center overflow-hidden">
         {asset.thumbnail ? (
           <img
             src={asset.thumbnail}
             alt={asset.name}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+            className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
           />
         ) : (
-          <Icon className="w-12 h-12 text-neutral-400" />
+          <Icon className="w-14 h-14 text-primary/40" />
         )}
         
         {/* 类型标签 */}
-        <div className="absolute top-2 right-2 px-2 py-1 bg-primary-500 text-white text-xs rounded-lg font-medium">
+        <div className="absolute top-2 right-2 px-3 py-1 bg-gradient-to-r from-primary to-secondary text-white text-xs rounded-full font-bold shadow-lg">
           {asset.type}
         </div>
       </div>
       
       {/* 信息 */}
-      <div className="p-3 border-t border-neutral-100">
-        <p className="font-medium text-sm text-neutral-800 truncate" title={asset.name}>
+      <div className="p-4 border-t-2 border-primary/10 bg-white">
+        <p className="font-bold text-sm text-gray-800 truncate" title={asset.name}>
           {asset.name}
         </p>
         
-        {asset.size && (
-          <p className="text-xs text-neutral-500 mt-1">
-            {formatFileSize(asset.size)}
-          </p>
-        )}
-        
-        {/* 元数据 */}
-        {asset.metadata && (asset.metadata.width || asset.metadata.height) && (
-          <p className="text-xs text-neutral-400 mt-1">
-            {asset.metadata.width} × {asset.metadata.height}
-          </p>
-        )}
+        <div className="flex items-center justify-between mt-2">
+          {asset.size && (
+            <p className="text-xs text-gray-500 font-medium">
+              {formatFileSize(asset.size)}
+            </p>
+          )}
+          
+          {/* 元数据 */}
+          {asset.metadata && (asset.metadata.width || asset.metadata.height) && (
+            <p className="text-xs text-primary/70 font-medium">
+              {asset.metadata.width} × {asset.metadata.height}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
