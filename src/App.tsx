@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { HomePage } from '@/pages/HomePage';
 import { GameSelectePage } from '@/pages/GameSelectePage';
 import { GameDevelopmentPage } from '@/pages/GameDevelopmentPage';
+import { DevelopmentConfigPage } from '@/pages/DevelopmentConfigPage';
 import { HelpPage } from '@/pages/HelpPage';
 
 const App: React.FC = () => {
@@ -19,6 +20,9 @@ const App: React.FC = () => {
         
         {/* 游戏库页面 */}
         <Route path="/select" element={<GameSelectePage />} />
+        
+        {/* 开发前配置页面 */}
+        <Route path="/config" element={<DevelopmentConfigPage />} />
         
         {/* 游戏开发页面 */}
         <Route path="/development" element={<GameDevelopmentPage />} />
