@@ -98,6 +98,22 @@ export interface TabConfig {
   disabled?: boolean; // 是否禁用（用于未实现的功能）
 }
 
+// ==================== 游戏库相关类型 ====================
+
+/** 游戏类型 */
+export type GameType = 'my' | 'system'; // 我的游戏 | 系统游戏
+
+/** 游戏库游戏信息 */
+export interface GameLibraryItem {
+  id: string;
+  name: string;
+  thumbnail: string; // 简略图URL或颜色
+  description?: string;
+  type: GameType;
+  createdAt: number;
+  updatedAt: number;
+}
+
 // ==================== 扩展性预留 ====================
 
 /** 
