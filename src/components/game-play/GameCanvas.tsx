@@ -18,7 +18,7 @@ interface GameCanvasProps {
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   gameId,
   gameConfig,
-  onGameLoad,
+  onGameLoad: _onGameLoad,
   onGameStateChange,
   isPaused,
   isMuted
@@ -46,13 +46,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   }, [gameId]);
   
   // iframe加载完成
-  const handleIframeLoad = () => {
-    setLoadProgress(100);
-    setTimeout(() => {
-      setIsLoading(false);
-      onGameLoad?.();
-    }, 300);
-  };
+  // const handleIframeLoad = () => {
+  //   setLoadProgress(100);
+  //   setTimeout(() => {
+  //     setIsLoading(false);
+  //     onGameLoad?.();
+  //   }, 300);
+  // };
   
   // 监听游戏内消息（postMessage通信）
   useEffect(() => {

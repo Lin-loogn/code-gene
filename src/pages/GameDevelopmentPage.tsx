@@ -5,7 +5,7 @@
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { ChatPanel } from '@/components/chat';
-import { GamePanel } from '@/components/game';
+import { GamePanel } from '@/components/game-panel';
 
 export const GameDevelopmentPage: React.FC = () => {
   return (
