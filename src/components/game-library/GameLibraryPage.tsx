@@ -5,7 +5,7 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { FixedMascotPanel } from '@/components/mascot';
-import { GameLibrary } from '@/components/gameLibrary';
+import { GameLibrary } from '@/components/game-library';
 import { GameType, GameLibraryItem } from '@/types';
 
 export const GameLibraryPage: React.FC = () => {
@@ -219,7 +219,7 @@ export const GameLibraryPage: React.FC = () => {
   }, [activeTab]);
 
   // 处理滚动位置变化 - 使用 useCallback 和防抖优化
-  const scrollTimeoutRef = useRef<number | null>(null);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const handleScrollChange = useCallback((scrollTop: number) => {
     // 清除之前的定时器

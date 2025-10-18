@@ -3,7 +3,7 @@
  * 单一职责：展示应用标题和导航
  */
 import React from 'react';
-import { Gamepad2, Bell } from 'lucide-react';
+import { Gamepad2 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 export const Header: React.FC = () => {
@@ -20,7 +20,7 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="flex-shrink-0 bg-gradient-to-r from-sky-400 via-blue-400 to-cyan-400 border-b-4 border-sky-500 px-8 py-4 shadow-xl z-50 relative overflow-hidden">
+    <header className="flex-shrink-0 bg-gradient-to-r from-sky-400 via-blue-400 to-cyan-400 border-b-4 border-sky-500 px-8 py-3 shadow-xl z-50 relative overflow-hidden">
       {/* 背景装饰 */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-2 left-20 text-3xl animate-pulse">⚙️</div>
@@ -28,7 +28,7 @@ export const Header: React.FC = () => {
         <div className="absolute bottom-2 left-1/3 text-3xl animate-pulse delay-1000">🚀</div>
       </div>
       
-      <div className="flex items-center justify-between relative z-10">
+      <div className="flex items-center relative z-10">
         {/* Logo和标题 */}
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-xl animate-bounce-subtle border-2 border-white/50">
@@ -40,42 +40,29 @@ export const Header: React.FC = () => {
           </div>
         </div>
         
-        {/* 快速导航 */}
-        <nav className="hidden md:flex items-center gap-3">
+        {/* 快速导航 - 居中 */}
+        <nav className="flex-1 flex items-center justify-center gap-3">
           <NavButton 
             label="🏠 首页" 
             active={isActive('/') || isActive('/home')}
             onClick={() => handleNavigation('/')}
           />
           <NavButton 
-            label="🏆 游戏库" 
+            label="🎮 游戏盒子" 
             active={isActive('/select')}
             onClick={() => handleNavigation('/select')}
           />
           <NavButton 
-            label="⭐ 游戏开发" 
+            label="✨ 魔法工坊" 
             active={isActive('/config')}
             onClick={() => handleNavigation('/config')}
           />
           <NavButton 
-            label="💡 帮助" 
+            label="🤔 小助手" 
             active={isActive('/help')}
             onClick={() => handleNavigation('/help')}
           />
         </nav>
-        
-        {/* 用户区域 - 小宇航员角色 */}
-        <div className="flex items-center gap-4">
-          <button className="bg-white/90 hover:bg-white rounded-full p-2.5 shadow-xl transition-all transform hover:scale-110 border-2 border-white/50">
-            <Bell className="w-5 h-5 text-sky-600" />
-          </button>
-          <div className="flex items-center gap-3 bg-white/20 rounded-full pl-1 pr-4 py-1 border-2 border-white/30 backdrop-blur-sm">
-            <div className="w-11 h-11 rounded-full border-3 border-white shadow-xl bg-gradient-to-br from-orange-400 to-red-400 flex items-center justify-center overflow-hidden">
-              <span className="text-2xl">👦</span>
-            </div>
-            <span className="hidden md:inline font-bold text-white text-lg">小明</span>
-          </div>
-        </div>
       </div>
     </header>
   );

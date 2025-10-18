@@ -28,5 +28,13 @@ dist-ssr
 .env.local
 .env.production
 
+# Electron
+dist-electron
+release
+*.exe
+*.dmg
+*.AppImage
+*.deb
+
 
 

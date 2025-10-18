@@ -36,7 +36,7 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isScrollingProgrammatically = useRef(false);
-  const scrollTimeoutRef = useRef<number | null>(null);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastScrollTop = useRef(0);
 
   // 设置滚动位置 - 只在真正需要时更新
