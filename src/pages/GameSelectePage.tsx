@@ -3,7 +3,7 @@
  * 单一职责：展示游戏库界面，使用规范化的组件结构
  */
 import React from 'react';
-import { GameLibraryPage } from '@/components/gameLibrary';
+import { GameLibraryPage } from '@/components/game-library';
 
 export const GameSelectePage: React.FC = () => {
   return <GameLibraryPage />;
