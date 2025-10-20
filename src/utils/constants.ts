@@ -25,11 +25,11 @@ export const TABS = [
 export const WELCOME_MESSAGES = [
   {
     role: 'assistant' as const,
-    content: '你好！我是 AI 小助手，我可以帮你把游戏创意变成现实 🎮',
+    content: '嗨！我是你的 AI 创意小助手 🤖✨\n\n我可以帮你把脑海里的游戏想法变成真实的游戏哦！',
   },
   {
     role: 'assistant' as const,
-    content: '告诉我你想做什么游戏吧！比如：\n\n• 我想做一个小猫抓鱼游戏\n• 做一个跳跃闯关游戏\n• 想要一个太空射击游戏',
+    content: '告诉我你想做什么游戏吧～ 比如：\n\n🐱 小猫抓鱼大冒险\n🚀 太空探险射击游戏\n🏃 跳跃闯关冲冲冲\n🧩 益智解谜大挑战\n\n或者随便说说你的创意，我都能理解！',
   },
 ];
 

@@ -5,23 +5,33 @@
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { ChatPanel } from '@/components/chat';
-import { GamePanel } from '@/components/game';
+import { GamePanel } from '@/components/game-panel';
 
 export const GameDevelopmentPage: React.FC = () => {
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-light">
+    <div className="relative flex flex-col h-screen overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-orange-50">
+      {/* 背景装饰 - 卡通云朵和星星 */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
+        {/* 云朵装饰 */}
+        <div className="absolute top-20 left-10 w-24 h-12 bg-white rounded-full blur-sm animate-float"></div>
+        <div className="absolute top-40 right-20 w-32 h-16 bg-white rounded-full blur-sm animate-float delay-1000"></div>
+        <div className="absolute bottom-32 left-1/4 w-28 h-14 bg-white rounded-full blur-sm animate-float delay-2000"></div>
+        
+        {/* 星星装饰 */}
+        <div className="absolute top-24 right-1/4 text-4xl animate-bounce delay-500">⭐</div>
+        <div className="absolute top-1/2 left-12 text-3xl animate-pulse delay-1000">✨</div>
+        <div className="absolute bottom-24 right-16 text-3xl animate-bounce delay-1500">🌟</div>
+      </div>
+      
       {/* 头部 */}
       <Header />
       
       {/* 主内容区 */}
-      <div className="flex-1 flex overflow-hidden gap-8 p-8">
+      <div className="flex-1 flex overflow-hidden gap-8 p-8 relative z-10">
         {/* 左侧聊天面板 - 固定宽度 */}
-        <div className="w-[400px] flex-shrink-0">
+        <div className="w-[440px] flex-shrink-0">
           <ChatPanel />
         </div>
-        
-        {/* 分隔线 */}
-        <div className="w-0.5 bg-secondary/30 self-stretch mx-4"></div>
         
         {/* 右侧游戏面板 - 自适应宽度 */}
         <div className="flex-1 overflow-hidden">
