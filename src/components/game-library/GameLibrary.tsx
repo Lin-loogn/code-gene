@@ -131,7 +131,7 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
           </div>
         ) : (
           // 游戏网格 - 每行3个，响应式
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">  
             {games.map((game) => (
               <GameCard
                 key={game.id}
