@@ -5,7 +5,7 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { FixedMascotPanel } from '@/components/mascot';
-import { GameTabButtons, GameLibrary } from '@/components/gameLibrary';
+import { GameLibrary } from '@/components/game-library';
 import { GameType, GameLibraryItem } from '@/types';
 
 export const GameLibraryPage: React.FC = () => {
@@ -219,7 +219,7 @@ export const GameLibraryPage: React.FC = () => {
   }, [activeTab]);
 
   // 处理滚动位置变化 - 使用 useCallback 和防抖优化
-  const scrollTimeoutRef = useRef<number | null>(null);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const handleScrollChange = useCallback((scrollTop: number) => {
     // 清除之前的定时器
@@ -296,17 +296,7 @@ export const GameLibraryPage: React.FC = () => {
         
         {/* 右侧游戏库区域 - 占2/3宽度 */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* 切换按钮 */}
-          <div className="flex-shrink-0 mb-6 flex justify-center">
-            <div className="w-1/2">
-              <GameTabButtons 
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-              />
-            </div>
-          </div>
-          
-          {/* 游戏库展示 */}
+          {/* 游戏库展示 - 包含标签切换 */}
           <div className="flex-1 overflow-hidden">
             <GameLibrary
               games={filteredGames}
@@ -317,6 +307,8 @@ export const GameLibraryPage: React.FC = () => {
               scrollTop={scrollPositions[activeTab]}
               onScrollChange={handleScrollChange}
               gameType={activeTab}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
             />
           </div>
         </div>

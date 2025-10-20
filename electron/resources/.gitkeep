@@ -1,0 +1,12 @@
+# 应用图标目录
+
+请将以下图标文件放在此目录：
+
+- icon.ico (Windows, 256x256)
+- icon.icns (macOS, 1024x1024)
+- icon.png (Linux, 512x512)
+
+可以使用在线工具生成图标：
+- https://icon-converter.com/
+- https://cloudconvert.com/
+

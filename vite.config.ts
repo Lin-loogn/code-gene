@@ -17,9 +17,24 @@ export default defineConfig({
       '@assets': path.resolve(__dirname, './src/assets'),
     },
   },
+  base: './', // Electron 需要相对路径
   server: {
     port: 12354,
-    open: true,
+    open: false, // Electron 模式下不自动打开浏览器
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // 优化 chunk 分割
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'ui-vendor': ['lucide-react'],
+          'game-vendor': ['phaser'],
+        },
+      },
+    },
   },
 })
 
