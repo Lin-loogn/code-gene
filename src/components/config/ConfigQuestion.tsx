@@ -3,8 +3,8 @@
  * 单一职责：展示问题和选项，处理用户选择
  */
 import React from 'react';
-import { ArrowLeft, ArrowRight, Gamepad2, MousePointer2 } from 'lucide-react';
-import { ConfigOption, ConfigQuestion as ConfigQuestionType, ConfigStep } from './types';
+import { ArrowLeft, Gamepad2, MousePointer2 } from 'lucide-react';
+import { ConfigOption, ConfigStep } from './types';
 import { ConfigOptionButton } from './ConfigOptionButton';
 import { getQuestionData } from './questionData';
 

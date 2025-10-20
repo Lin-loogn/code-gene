@@ -15,7 +15,7 @@ interface MessageInputProps {
 export const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
   disabled = false,
-  placeholder = '告诉我你想做什么游戏...',
+  placeholder = '告诉我你想做什么游戏吧～（例如：太空射击、迷宫逃脱）',
 }) => {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -52,7 +52,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
   
   return (
-    <div className="flex-shrink-0 p-3 border-t-4 border-secondary bg-white/80">
+    <div className="flex-shrink-0 p-5 border-t-4 border-sky-200 bg-gradient-to-b from-white to-sky-50/40">
       <div className="relative">
         <textarea
           ref={textareaRef}
@@ -63,31 +63,30 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           disabled={disabled}
           rows={1}
           className={cn(
-            'w-full bg-light border-2 border-secondary rounded-2xl p-3 pr-12',
+            'w-full bg-white border-[3px] border-sky-300 rounded-[20px] p-4 pr-16 font-kids',
             'resize-none overflow-y-auto',
-            'focus:outline-none focus:ring-3 focus:ring-primary',
-            'transition-all shadow-sm text-sm',
-            'placeholder:text-dark/50',
-            disabled && 'bg-neutral-100 cursor-not-allowed opacity-60'
+            'focus:outline-none focus:ring-4 focus:ring-orange-300 focus:border-orange-400',
+            'transition-all shadow-lg text-lg',
+            'placeholder:text-gray-400 placeholder:text-base',
+            disabled && 'bg-gray-100 cursor-not-allowed opacity-60'
           )}
-          style={{ maxHeight: '90px', minHeight: '90px' }}
+          style={{ maxHeight: '110px', minHeight: '64px' }}
         />
         <button
           onClick={handleSend}
           disabled={disabled || !input.trim()}
           className={cn(
-            'absolute right-2 bottom-2',
-            'bg-accent hover:bg-accent/90 text-white',
-            'w-8 h-8 rounded-full flex items-center justify-center',
-            'shadow-md transition-all transform hover:scale-110',
-            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100'
+            'absolute right-3 bottom-3',
+            'bg-gradient-to-br from-orange-400 via-orange-500 to-red-400 hover:from-orange-500 hover:to-red-500 text-white',
+            'w-12 h-12 rounded-full flex items-center justify-center',
+            'shadow-xl transition-all transform hover:scale-125 hover:rotate-12',
+            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:rotate-0',
+            'border-2 border-white'
           )}
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-6 h-6" />
         </button>
-      </div>
-      <div className="flex justify-end mt-2">
-        <span className="text-xs text-dark/70">按Enter发送消息</span>
+
       </div>
     </div>
   );
