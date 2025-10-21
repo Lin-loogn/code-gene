@@ -34,11 +34,14 @@ export const DevelopmentConfigPage: React.FC = () => {
     if (currentStep === 'initial') {
       if (option.id === 'new') {
         message = '太棒了！让我们从零开始创造你的专属游戏吧！✨';
-        setCurrentStep('gameType');
+        setCurrentStep('gameOrientation');
       } else {
         message = '好的！让我们继续完善你之前的游戏作品～';
         setCurrentStep('recentGames');
       }
+    } else if (currentStep === 'gameOrientation') {
+      message = `选择了${option.name}！接下来选择你想要的游戏类型吧～`;
+      setCurrentStep('gameType');
     } else if (currentStep === 'gameType') {
       message = `选择了${option.name}！这个类型很有趣呢，接下来选择你喜欢的风格吧～`;
       setCurrentStep('gameStyle');
@@ -53,7 +56,8 @@ export const DevelopmentConfigPage: React.FC = () => {
   const handleBack = () => {
     const stepMap: Record<ConfigStep, ConfigStep | null> = {
       'initial': null,
-      'gameType': 'initial',
+      'gameOrientation': 'initial',
+      'gameType': 'gameOrientation',
       'gameStyle': 'gameType',
       'gameControl': 'gameStyle',
       'recentGames': 'initial',

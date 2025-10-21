@@ -28,7 +28,7 @@ export const Header: React.FC = () => {
         <div className="absolute bottom-2 left-1/3 text-3xl animate-pulse delay-1000">🚀</div>
       </div>
       
-      <div className="flex items-center relative z-10">
+      <div className="flex items-center justify-between relative z-10">
         {/* Logo和标题 */}
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-xl animate-bounce-subtle border-2 border-white/50">
@@ -40,8 +40,8 @@ export const Header: React.FC = () => {
           </div>
         </div>
         
-        {/* 快速导航 - 居中 */}
-        <nav className="flex-1 flex items-center justify-center gap-3">
+        {/* 快速导航 - 绝对居中 */}
+        <nav className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-3">
           <NavButton 
             label="🏠 首页" 
             active={isActive('/') || isActive('/home')}
@@ -63,6 +63,9 @@ export const Header: React.FC = () => {
             onClick={() => handleNavigation('/help')}
           />
         </nav>
+        
+        {/* 右侧占位 - 保持平衡 */}
+        <div className="w-64"></div>
       </div>
     </header>
   );

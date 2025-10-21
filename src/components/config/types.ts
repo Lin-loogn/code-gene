@@ -3,7 +3,7 @@
  */
 
 // 配置步骤类型
-export type ConfigStep = 'initial' | 'gameType' | 'gameStyle' | 'gameControl' | 'recentGames';
+export type ConfigStep = 'initial' | 'gameOrientation' | 'gameType' | 'gameStyle' | 'gameControl' | 'recentGames';
 
 // 选项类型
 export interface ConfigOption {
