@@ -6,7 +6,9 @@ import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGamePlayStore } from '@/store/useGamePlayStore';
 import { useGameStore } from '@/store/useGameStore';
+import { Edit3 } from 'lucide-react';
 import qieImage from '@/assets/images/qie.jpg';
+import bg03Image from '@/assets/images/bg03.jpg';
 
 export const GamePlayPage: React.FC = () => {
   const navigate = useNavigate();
@@ -72,6 +74,11 @@ export const GamePlayPage: React.FC = () => {
   
   // 返回到开发页面
   const handleBack = () => {
+    navigate('/development');
+  };
+
+  // 编辑游戏 - 跳转到游戏开发页面
+  const handleEdit = () => {
     navigate('/development');
   };
   
@@ -146,20 +153,20 @@ export const GamePlayPage: React.FC = () => {
             </div>
           </div>
           
-          {/* 底部：快捷操作区 - 4个大圆按钮 */}
+          {/* 底部：快捷操作区 - 5个圆按钮 */}
           <div className="flex-shrink-0 mt-4">
-            <div className="flex items-center justify-center gap-2.5">
+            <div className="flex items-center justify-center gap-2">
               <button
                 onClick={togglePause}
-                className="w-14 h-14 bg-gradient-to-br from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+                className="w-12 h-12 bg-gradient-to-br from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
                 title={controls.pause ? "继续" : "暂停"}
               >
                 {controls.pause ? (
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M8 5v14l11-7z"/>
                   </svg>
                 ) : (
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
                   </svg>
                 )}
@@ -167,37 +174,45 @@ export const GamePlayPage: React.FC = () => {
               
               <button
                 onClick={restartGame}
-                className="w-14 h-14 bg-gradient-to-br from-purple-400 to-pink-500 hover:from-purple-500 hover:to-pink-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+                className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 hover:from-purple-500 hover:to-pink-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
                 title="重新开始"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
               </button>
               
               <button
                 onClick={toggleSound}
-                className="w-14 h-14 bg-gradient-to-br from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+                className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
                 title={controls.muted ? "开启音效" : "关闭音效"}
               >
                 {controls.muted ? (
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
                   </svg>
                 ) : (
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                   </svg>
                 )}
               </button>
               
               <button
+                onClick={handleEdit}
+                className="w-12 h-12 bg-gradient-to-br from-indigo-400 to-purple-500 hover:from-indigo-500 hover:to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+                title="编辑游戏"
+              >
+                <Edit3 className="w-5 h-5" />
+              </button>
+              
+              <button
                 onClick={toggleFullscreen}
-                className="w-14 h-14 bg-gradient-to-br from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+                className="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
                 title="全屏"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
               </button>
@@ -212,34 +227,59 @@ export const GamePlayPage: React.FC = () => {
         
         {/* 右栏：游戏区（自适应） */}
         <div className="flex-1 relative">
-          {/* 游戏画布容器 - 柔和渐变（与整体风格统一） */}
-          <div className="relative h-full bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 rounded-[24px] shadow-2xl overflow-hidden">
-            {/* 背景装饰 - 轻柔的云朵和光晕 */}
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-[15%] left-[10%] w-32 h-32 bg-white rounded-full blur-3xl animate-pulse"></div>
-              <div className="absolute bottom-[20%] right-[15%] w-40 h-40 bg-yellow-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
-              <div className="absolute top-[50%] right-[25%] w-24 h-24 bg-white rounded-full blur-2xl animate-pulse delay-500"></div>
-            </div> 
-            {/* 游戏内容区 */}
+          {/* 游戏区容器 - 使用bg03背景图片 */}
+          <div 
+            className="relative h-full rounded-[24px] shadow-2xl overflow-hidden"
+            style={{
+              backgroundImage: `url(${bg03Image})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat'
+            }}
+          >
+            {/* 背景透明度遮罩 */}
+            <div className="absolute inset-0 bg-white/30"></div>
+            
+            {/* 游戏区 - 16:9比例，居中显示 */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center bg-white/80 backdrop-blur-sm rounded-3xl p-12 shadow-2xl border-4 border-white/50">
-                <div className="text-8xl mb-6 animate-bounce">🎮</div>
-                <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">{currentGame.name}</h1>
-                <div className="flex flex-col items-center gap-3">
+              <div 
+                className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden"
+                style={{
+                  width: '100%',
+                  aspectRatio: '16/9',
+                  maxWidth: '100%',
+                  maxHeight: '100%'
+                }}
+              >
+                {/* 背景装饰 - 轻柔的云朵和光晕 */}
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-[15%] left-[10%] w-32 h-32 bg-white rounded-full blur-3xl animate-pulse"></div>
+                  <div className="absolute bottom-[20%] right-[15%] w-40 h-40 bg-yellow-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
+                  <div className="absolute top-[50%] right-[25%] w-24 h-24 bg-white rounded-full blur-2xl animate-pulse delay-500"></div>
+                </div> 
+                
+                {/* 游戏内容区 */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center bg-white/80 backdrop-blur-sm rounded-3xl p-12 shadow-2xl border-4 border-white/50">
+                    <div className="text-8xl mb-6 animate-bounce">🎮</div>
+                    <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">{currentGame.name}</h1>
+                    <div className="flex flex-col items-center gap-3">
+                    </div>
+                  </div>
                 </div>
+                
+                {/* 中央状态提示 - 暂停 */}
+                {controls.pause && (
+                  <div className="absolute inset-0 bg-white/40 backdrop-blur-md flex items-center justify-center z-30">
+                    <div className="bg-white/95 backdrop-blur-lg rounded-3xl px-12 py-10 shadow-2xl text-center border-4 border-sky-200">
+                      <div className="text-7xl mb-6 animate-pulse">⏸️</div>
+                      <h2 className="text-4xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent mb-3">游戏已暂停</h2>
+                      <p className="text-lg text-gray-600">点击继续按钮恢复游戏</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-            
-            {/* 中央状态提示 - 暂停 */}
-            {controls.pause && (
-              <div className="absolute inset-0 bg-white/40 backdrop-blur-md flex items-center justify-center z-30">
-                <div className="bg-white/95 backdrop-blur-lg rounded-3xl px-12 py-10 shadow-2xl text-center border-4 border-sky-200">
-                  <div className="text-7xl mb-6 animate-pulse">⏸️</div>
-                  <h2 className="text-4xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent mb-3">游戏已暂停</h2>
-                  <p className="text-lg text-gray-600">点击继续按钮恢复游戏</p>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>

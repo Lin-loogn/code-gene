@@ -26,11 +26,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     if (trimmedInput && !disabled) {
       onSend(trimmedInput);
       setInput('');
-      
-      // 重置textarea高度
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-      }
+      // 固定高度输入框无需重置高度
     }
   };
   
@@ -45,14 +41,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   // 自动调整textarea高度
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
-    
-    const textarea = e.target;
-    textarea.style.height = 'auto';
-    textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+    // 固定高度，内容溢出内部滚动（隐藏滚动条）
   };
   
   return (
-    <div className="flex-shrink-0 p-5 border-t-4 border-sky-200 bg-gradient-to-b from-white to-sky-50/40">
+    <div className="flex-shrink-0 p-3 border-t-4 border-sky-200 bg-gradient-to-b from-white to-sky-50/40">
       <div className="relative">
         <textarea
           ref={textareaRef}
@@ -64,13 +57,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           rows={1}
           className={cn(
             'w-full bg-white border-[3px] border-sky-300 rounded-[20px] p-4 pr-16 font-kids',
-            'resize-none overflow-y-auto',
+            'resize-none overflow-y-auto scrollbar-hide',
             'focus:outline-none focus:ring-4 focus:ring-orange-300 focus:border-orange-400',
             'transition-all shadow-lg text-lg',
             'placeholder:text-gray-400 placeholder:text-base',
             disabled && 'bg-gray-100 cursor-not-allowed opacity-60'
           )}
-          style={{ maxHeight: '110px', minHeight: '64px' }}
+          style={{ height: '136px' }}
         />
         <button
           onClick={handleSend}

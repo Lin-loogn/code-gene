@@ -9,10 +9,12 @@ interface UIStore {
   // 状态
   activeTab: TabType;
   isSidebarCollapsed: boolean;
+  gameAspectRatio: '16:9' | '9:16';
   
   // 操作
   setActiveTab: (tab: TabType) => void;
   toggleSidebar: () => void;
+  setGameAspectRatio: (ratio: '16:9' | '9:16') => void;
   
   // 扩展点：未来可能需要的UI状态
   theme?: 'light' | 'dark';
@@ -22,6 +24,7 @@ interface UIStore {
 export const useUIStore = create<UIStore>((set) => ({
   activeTab: 'game',
   isSidebarCollapsed: false,
+  gameAspectRatio: '16:9',
   
   setActiveTab: (tab) => {
     set({ activeTab: tab });
@@ -29,6 +32,10 @@ export const useUIStore = create<UIStore>((set) => ({
   
   toggleSidebar: () => {
     set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed }));
+  },
+  
+  setGameAspectRatio: (ratio) => {
+    set({ gameAspectRatio: ratio });
   },
 }));
 

@@ -1,0 +1,154 @@
+/**
+ * 功能按钮组件
+ * 单一职责：9:16模式下的竖向功能按钮组
+ */
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useUIStore } from '@/store/useUIStore';
+import { useGameStore } from '@/store/useGameStore';
+import { Monitor, Image, RotateCcw, Gamepad2 } from 'lucide-react';
+import { cn } from '@/utils/helpers';
+
+export const FunctionButtons: React.FC = () => {
+  const navigate = useNavigate();
+  const { activeTab, setActiveTab } = useUIStore();
+  const { currentGame, setCurrentGame, addToHistory } = useGameStore();
+
+  // 运行/重启游戏
+  const handleRun = () => {
+    if (currentGame) {
+      console.log('重启游戏:', currentGame.id);
+    } else {
+      console.log('运行新游戏');
+    }
+  };
+
+  // 畅玩游戏 - 跳转到游戏游玩页面
+  const handlePlay = () => {
+    if (currentGame && currentGame.config) {
+      navigate(`/play/${currentGame.config.id}`);
+    } else {
+      const defaultGame = {
+        id: 'demo-game-' + Date.now(),
+        title: '演示游戏',
+        description: '这是一个演示游戏，用于测试游戏运行功能',
+        code: `
+          const canvas = document.getElementById('gameCanvas');
+          const ctx = canvas.getContext('2d');
+          
+          canvas.width = 800;
+          canvas.height = 600;
+          
+          ctx.fillStyle = '#4A90E2';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          ctx.fillStyle = 'white';
+          ctx.font = 'bold 48px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('欢迎来到游戏世界！', canvas.width/2, canvas.height/2 - 50);
+          
+          ctx.font = '24px Arial';
+          ctx.fillText('请先创建你的游戏，然后点击运行', canvas.width/2, canvas.height/2 + 20);
+          ctx.fillText('💡 在左侧聊天框描述你想要的游戏', canvas.width/2, canvas.height/2 + 60);
+        `,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      
+      setCurrentGame(defaultGame);
+      addToHistory(defaultGame);
+      navigate(`/play/${defaultGame.id}`);
+    }
+  };
+
+  const buttons = [
+    {
+      id: 'game',
+      icon: Monitor,
+      label: '展示',
+      onClick: () => setActiveTab('game'),
+      active: activeTab === 'game',
+      color: 'from-purple-400 to-pink-500'
+    },
+    {
+      id: 'assets',
+      icon: Image,
+      label: '素材',
+      onClick: () => setActiveTab('assets'),
+      active: activeTab === 'assets',
+      color: 'from-blue-400 to-cyan-500'
+    },
+    {
+      id: 'restart',
+      icon: RotateCcw,
+      label: '重启',
+      onClick: handleRun,
+      active: false,
+      color: 'from-green-400 to-emerald-500'
+    },
+    {
+      id: 'play',
+      icon: Gamepad2,
+      label: '畅玩',
+      onClick: handlePlay,
+      active: false,
+      color: 'from-orange-400 to-red-500'
+    }
+  ];
+
+  return (
+    <div className="flex flex-col items-center justify-between h-full py-8">
+      {/* 上排按钮 */}
+      <div className="flex flex-col gap-6">
+        {buttons.slice(0, 2).map((button) => {
+          const Icon = button.icon;
+          return (
+            <button
+              key={button.id}
+              onClick={button.onClick}
+              className={cn(
+                'w-20 h-20 rounded-full flex flex-col items-center justify-center gap-1',
+                'bg-gradient-to-br shadow-xl hover:shadow-2xl transition-all duration-300',
+                'transform hover:scale-110 border-3 border-white/50',
+                button.active 
+                  ? 'text-white scale-105' 
+                  : 'text-white hover:scale-110',
+                `bg-gradient-to-br ${button.color} hover:from-opacity-90 hover:to-opacity-90`
+              )}
+              title={button.label}
+            >
+              <Icon className="w-8 h-8" />
+              <span className="text-xs font-bold">{button.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 下排按钮 */}
+      <div className="flex flex-col gap-6">
+        {buttons.slice(2, 4).map((button) => {
+          const Icon = button.icon;
+          return (
+            <button
+              key={button.id}
+              onClick={button.onClick}
+              className={cn(
+                'w-20 h-20 rounded-full flex flex-col items-center justify-center gap-1',
+                'bg-gradient-to-br shadow-xl hover:shadow-2xl transition-all duration-300',
+                'transform hover:scale-110 border-3 border-white/50',
+                button.active 
+                  ? 'text-white scale-105' 
+                  : 'text-white hover:scale-110',
+                `bg-gradient-to-br ${button.color} hover:from-opacity-90 hover:to-opacity-90`
+              )}
+              title={button.label}
+            >
+              <Icon className="w-8 h-8" />
+              <span className="text-xs font-bold">{button.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
