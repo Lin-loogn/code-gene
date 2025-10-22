@@ -25,8 +25,9 @@ export const FunctionButtons: React.FC = () => {
 
   // 畅玩游戏 - 跳转到游戏游玩页面
   const handlePlay = () => {
+    // 9:16模式下的畅玩按钮，固定传递9:16参数
     if (currentGame && currentGame.config) {
-      navigate(`/play/${currentGame.config.id}`);
+      navigate(`/play/${currentGame.config.id}?aspect=9:16`);
     } else {
       const defaultGame = {
         id: 'demo-game-' + Date.now(),
@@ -57,7 +58,7 @@ export const FunctionButtons: React.FC = () => {
       
       setCurrentGame(defaultGame);
       addToHistory(defaultGame);
-      navigate(`/play/${defaultGame.id}`);
+      navigate(`/play/${defaultGame.id}?aspect=9:16`);
     }
   };
 

@@ -6,7 +6,7 @@ import { useUIStore } from '@/store/useUIStore';
 import { TABS } from '@/utils/constants';
 import { cn } from '@/utils/helpers';
 import * as Icons from 'lucide-react';
-import { Play, RotateCcw, Gamepad2 } from 'lucide-react';
+import { RotateCcw, Gamepad2 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 
 export const GamePanel: React.FC = () => {
@@ -29,9 +29,11 @@ export const GamePanel: React.FC = () => {
 
   // 畅玩游戏 - 跳转到游戏游玩页面
   const handlePlay = () => {
+    const { gameAspectRatio } = useUIStore.getState();
+    
     if (currentGame && currentGame.config) {
-      // 如果有当前游戏，直接运行
-      navigate(`/play/${currentGame.config.id}`);
+      // 如果有当前游戏，直接运行，并传递当前宽高比
+      navigate(`/play/${currentGame.config.id}?aspect=${gameAspectRatio}`);
     } else {
       // 如果没有当前游戏，创建一个默认的测试游戏
       const defaultGame = {
@@ -65,7 +67,7 @@ export const GamePanel: React.FC = () => {
       
       setCurrentGame(defaultGame);
       addToHistory(defaultGame);
-      navigate(`/play/${defaultGame.id}`);
+      navigate(`/play/${defaultGame.id}?aspect=${gameAspectRatio}`);
     }
   };
   
