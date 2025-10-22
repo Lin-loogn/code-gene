@@ -7,4 +7,5 @@ export { GameToolbar } from './GameToolbar';
 export { GameControls } from './GameControls';
 export { GameDialogue } from './GameDialogue';
 export { GameMascotAvatar } from './GameMascotAvatar';
+export { GamePlayDisplay } from './GamePlayDisplay';
 

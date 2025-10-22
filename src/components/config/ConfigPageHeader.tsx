@@ -7,10 +7,12 @@ import { Sparkles } from 'lucide-react';
 
 interface ConfigPageHeaderProps {
   onStartDevelopment: () => void;
+  isConfigComplete?: boolean;
 }
 
 export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({ 
-  onStartDevelopment 
+  onStartDevelopment,
+  isConfigComplete = false
 }) => {
   return (
     <div className="flex-shrink-0 mb-6 mt-4">
@@ -27,15 +29,24 @@ export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({
           </div>
         </div>
         
-        {/* 直接开始按钮 - 与标题对齐 */}
+        {/* 开始按钮 - 根据配置完成状态显示不同内容 */}
         <button
           onClick={onStartDevelopment}
-          className="px-8 py-4 bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3"
+          className={`px-8 py-4 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3 ${
+            isConfigComplete 
+              ? 'bg-gradient-to-r from-green-400 to-blue-500' 
+              : 'bg-gradient-to-r from-orange-400 to-pink-500'
+          }`}
         >
           <Sparkles className="w-6 h-6" />
           <div className="text-left">
-            <div>直接开始</div>
-            <div className="text-sm font-normal opacity-90">跳过选项，以默认配置开始游戏开发</div>
+            <div>{isConfigComplete ? '立刻开始' : '直接开始'}</div>
+            <div className="text-sm font-normal opacity-90">
+              {isConfigComplete 
+                ? '配置完成，开始游戏开发' 
+                : '跳过选项，以默认配置开始游戏开发'
+              }
+            </div>
           </div>
         </button>
       </div>

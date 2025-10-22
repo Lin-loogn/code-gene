@@ -2,17 +2,32 @@
  * 游戏游玩主页面 - 全新设计
  * 设计规范：画布沉浸、信息规整、操作集中
  */
-import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useGamePlayStore } from '@/store/useGamePlayStore';
 import { useGameStore } from '@/store/useGameStore';
-import { Edit3 } from 'lucide-react';
+import { GamePlayDisplay } from '@/components/game-play';
+import { Edit3, RotateCcw } from 'lucide-react';
 import qieImage from '@/assets/images/qie.jpg';
-import bg03Image from '@/assets/images/bg03.jpg';
 
 export const GamePlayPage: React.FC = () => {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
+  const [searchParams] = useSearchParams();
+  
+  // 从URL参数获取宽高比，默认为16:9
+  const urlAspectRatio = (searchParams.get('aspect') as '16:9' | '9:16') || '16:9';
+  
+  // 临时状态用于测试切换（之后可以隐藏）
+  const [tempAspectRatio, setTempAspectRatio] = useState<'16:9' | '9:16'>(urlAspectRatio);
+  
+  // 当URL参数变化时，更新临时状态
+  useEffect(() => {
+    setTempAspectRatio(urlAspectRatio);
+  }, [urlAspectRatio]);
+  
+  // 使用临时状态或URL参数
+  const aspectRatio = tempAspectRatio;
   
   // 游戏游玩状态
   const {
@@ -81,6 +96,11 @@ export const GamePlayPage: React.FC = () => {
   const handleEdit = () => {
     navigate('/development');
   };
+
+  // 临时切换宽高比（测试用）
+  const handleToggleAspectRatio = () => {
+    setTempAspectRatio(prev => prev === '16:9' ? '9:16' : '16:9');
+  };
   
   if (!currentGame) {
     return (
@@ -95,6 +115,18 @@ export const GamePlayPage: React.FC = () => {
   
   return (
     <div className="relative h-screen overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-orange-50">
+      {/* 临时测试按钮 - 右上角（已隐藏） */}
+      <div className="absolute top-4 right-4 z-50 hidden">
+        <button
+          onClick={handleToggleAspectRatio}
+          className="bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center gap-2 text-sm border-2 border-white/50"
+          title={`当前: ${aspectRatio} - 点击切换`}
+        >
+          <RotateCcw className="w-4 h-4" />
+          <span>{aspectRatio}</span>
+        </button>
+      </div>
+      
       {/* 背景装饰 - 云朵和星星（与开发页面一致） */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
         {/* 云朵装饰 */}
@@ -227,60 +259,11 @@ export const GamePlayPage: React.FC = () => {
         
         {/* 右栏：游戏区（自适应） */}
         <div className="flex-1 relative">
-          {/* 游戏区容器 - 使用bg03背景图片 */}
-          <div 
-            className="relative h-full rounded-[24px] shadow-2xl overflow-hidden"
-            style={{
-              backgroundImage: `url(${bg03Image})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat'
-            }}
-          >
-            {/* 背景透明度遮罩 */}
-            <div className="absolute inset-0 bg-white/30"></div>
-            
-            {/* 游戏区 - 16:9比例，居中显示 */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div 
-                className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden"
-                style={{
-                  width: '100%',
-                  aspectRatio: '16/9',
-                  maxWidth: '100%',
-                  maxHeight: '100%'
-                }}
-              >
-                {/* 背景装饰 - 轻柔的云朵和光晕 */}
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute top-[15%] left-[10%] w-32 h-32 bg-white rounded-full blur-3xl animate-pulse"></div>
-                  <div className="absolute bottom-[20%] right-[15%] w-40 h-40 bg-yellow-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
-                  <div className="absolute top-[50%] right-[25%] w-24 h-24 bg-white rounded-full blur-2xl animate-pulse delay-500"></div>
-                </div> 
-                
-                {/* 游戏内容区 */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center bg-white/80 backdrop-blur-sm rounded-3xl p-12 shadow-2xl border-4 border-white/50">
-                    <div className="text-8xl mb-6 animate-bounce">🎮</div>
-                    <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">{currentGame.name}</h1>
-                    <div className="flex flex-col items-center gap-3">
-                    </div>
-                  </div>
-                </div>
-                
-                {/* 中央状态提示 - 暂停 */}
-                {controls.pause && (
-                  <div className="absolute inset-0 bg-white/40 backdrop-blur-md flex items-center justify-center z-30">
-                    <div className="bg-white/95 backdrop-blur-lg rounded-3xl px-12 py-10 shadow-2xl text-center border-4 border-sky-200">
-                      <div className="text-7xl mb-6 animate-pulse">⏸️</div>
-                      <h2 className="text-4xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent mb-3">游戏已暂停</h2>
-                      <p className="text-lg text-gray-600">点击继续按钮恢复游戏</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <GamePlayDisplay 
+            aspectRatio={aspectRatio}
+            gameName={currentGame.name}
+            isPaused={controls.pause}
+          />
         </div>
       </div>
     </div>

@@ -29,13 +29,14 @@ export interface GameConfig {
   id: string;
   title: string;
   description?: string;
-  code: string; // 游戏的JS/TS代码
+  url: string; // 游戏访问URL
   createdAt: number;
   updatedAt: number;
 }
 
 /** 游戏运行时信息 */
 export interface GameRuntime {
+  id: string;
   config: GameConfig;
   status: GameStatus;
   error?: string;
@@ -76,6 +77,12 @@ export interface ApiResponse<T = any> {
 export interface CreateGameRequest {
   userMessage: string; // 用户的自然语言描述
   conversationId?: string; // 会话ID，用于上下文关联
+  gameConfig: {
+    gameType: GameType;
+    gameStyle: GameStyle;
+    gameOrientation: GameOrientation;
+    gameControl: GameControl;
+  };
 }
 
 /** 创建游戏响应 */
@@ -112,6 +119,28 @@ export interface GameLibraryItem {
   type: GameType;
   createdAt: number;
   updatedAt: number;
+}
+
+// ==================== 开发配置相关类型 ====================
+
+/** 游戏类型 */
+export type GameType = 'platform' | 'puzzle' | 'action' | 'racing' | 'puzzle-match' | 'other';
+
+/** 游戏风格 */
+export type GameStyle = 'cute' | 'anime' | 'pixel' | 'fantasy' | 'sci-fi' | 'other';
+
+/** 游戏方向 */
+export type GameOrientation = 'landscape' | 'portrait';
+
+/** 游戏操作方式 */
+export type GameControl = 'keyboard' | 'mouse' | 'touch' | 'mixed' | 'other';
+
+/** 开发配置接口 */
+export interface DevelopmentConfig {
+  gameType: GameType;
+  gameStyle: GameStyle;
+  gameOrientation: GameOrientation;
+  gameControl: GameControl;
 }
 
 // ==================== 扩展性预留 ====================
