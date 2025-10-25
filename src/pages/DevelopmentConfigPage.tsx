@@ -23,8 +23,7 @@ export const DevelopmentConfigPage: React.FC = () => {
     setGameType, 
     setGameStyle, 
     setGameOrientation, 
-    setGameControl,
-    isConfigComplete 
+    setGameControl
   } = useDevelopmentConfigStore();
   
   // 使用UI状态管理

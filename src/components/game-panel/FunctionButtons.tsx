@@ -33,6 +33,7 @@ export const FunctionButtons: React.FC = () => {
         id: 'demo-game-' + Date.now(),
         title: '演示游戏',
         description: '这是一个演示游戏，用于测试游戏运行功能',
+        url: 'data:text/html,<html><body><h1>演示游戏</h1></body></html>',
         code: `
           const canvas = document.getElementById('gameCanvas');
           const ctx = canvas.getContext('2d');

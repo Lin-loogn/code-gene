@@ -4,6 +4,7 @@
  */
 import React, { useRef, useState, useEffect } from 'react';
 import bg03Image from '@/assets/images/bg03.jpg';
+import { GAME_SERVER_CONFIG } from '@/utils/constants';
 
 interface GamePlayDisplayProps {
   aspectRatio: '16:9' | '9:16';
@@ -91,12 +92,12 @@ export const GamePlayDisplay: React.FC<GamePlayDisplayProps> = ({
         <div className="absolute inset-0 bg-white/50"></div>
         
         {/* 游戏区 - 9:16比例，居中显示 */}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center p-4">
           <div 
-            className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden"
+            className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden rounded-2xl"
             style={{
-              width: `${gameSize.width}px`,
-              height: `${gameSize.height}px`,
+              width: `${Math.min(gameSize.width, containerSize.width - 32)}px`,
+              height: `${Math.min(gameSize.height, containerSize.height - 32)}px`,
               maxWidth: '100%',
               maxHeight: '100%'
             }}
@@ -108,12 +109,23 @@ export const GamePlayDisplay: React.FC<GamePlayDisplayProps> = ({
               <div className="absolute top-[50%] right-[25%] w-24 h-24 bg-white rounded-full blur-2xl animate-pulse delay-500"></div>
             </div> 
             
-            {/* 游戏内容区 */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border-4 border-white/50">
-                <div className="text-6xl mb-4 animate-bounce">🎮</div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">{gameName}</h1>
-              </div>
+            {/* 游戏内容区 - 使用iframe渲染2333端口的游戏 */}
+            <div className="absolute inset-0">
+              <iframe
+                src={GAME_SERVER_CONFIG.BASE_URL}
+                className="w-full h-full border-0 rounded-2xl"
+                title={gameName}
+                allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
+                scrolling="no"
+                style={{
+                  overflow: 'hidden'
+                }}
+                onError={() => {
+                  // 如果iframe加载失败，显示占位内容
+                  console.error('Game iframe failed to load');
+                }}
+              />
             </div>
             
             {/* 中央状态提示 - 暂停 */}
@@ -147,9 +159,9 @@ export const GamePlayDisplay: React.FC<GamePlayDisplayProps> = ({
       <div className="absolute inset-0 bg-white/50"></div>
       
       {/* 游戏区 - 16:9比例，居中显示 */}
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="absolute inset-0 flex items-center justify-center p-4">
         <div 
-          className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden"
+          className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden rounded-2xl"
           style={{
             width: '100%',
             aspectRatio: '16/9',
@@ -164,12 +176,23 @@ export const GamePlayDisplay: React.FC<GamePlayDisplayProps> = ({
             <div className="absolute top-[50%] right-[25%] w-24 h-24 bg-white rounded-full blur-2xl animate-pulse delay-500"></div>
           </div> 
           
-          {/* 游戏内容区 */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center bg-white/80 backdrop-blur-sm rounded-3xl p-12 shadow-2xl border-4 border-white/50">
-              <div className="text-8xl mb-6 animate-bounce">🎮</div>
-              <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">{gameName}</h1>
-            </div>
+          {/* 游戏内容区 - 使用iframe渲染2333端口的游戏 */}
+          <div className="absolute inset-0">
+            <iframe
+              src={GAME_SERVER_CONFIG.BASE_URL}
+              className="w-full h-full border-0 rounded-2xl"
+              title={gameName}
+              allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
+              scrolling="no"
+              style={{
+                overflow: 'hidden'
+              }}
+              onError={() => {
+                // 如果iframe加载失败，显示占位内容
+                console.error('Game iframe failed to load');
+              }}
+            />
           </div>
           
           {/* 中央状态提示 - 暂停 */}

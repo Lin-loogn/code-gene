@@ -59,10 +59,10 @@ export const ChatPanel: React.FC = () => {
         gameControl: developmentConfig.gameControl,
       } : {
         // 默认配置
-        gameType: 'other' as const,
-        gameStyle: 'other' as const,
+        gameType: 'platform' as const,
+        gameStyle: 'cute' as const,
         gameOrientation: 'landscape' as const,
-        gameControl: 'other' as const,
+        gameControl: 'keyboard' as const,
       };
 
       // 调用API创建游戏
