@@ -258,7 +258,7 @@ export const GamePlayPage: React.FC = () => {
         </div>
         
         {/* 右栏：游戏区（自适应） */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative overflow-hidden">
           <GamePlayDisplay 
             aspectRatio={aspectRatio}
             gameName={currentGame.name}

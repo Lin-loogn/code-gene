@@ -30,6 +30,7 @@ export interface GameConfig {
   title: string;
   description?: string;
   url: string; // 游戏访问URL
+  code?: string; // 游戏代码
   createdAt: number;
   updatedAt: number;
 }
@@ -107,8 +108,8 @@ export interface TabConfig {
 
 // ==================== 游戏库相关类型 ====================
 
-/** 游戏类型 */
-export type GameType = 'my' | 'system'; // 我的游戏 | 系统游戏
+/** 游戏库类型 */
+export type GameLibraryType = 'my' | 'system'; // 我的游戏 | 系统游戏
 
 /** 游戏库游戏信息 */
 export interface GameLibraryItem {
@@ -116,7 +117,7 @@ export interface GameLibraryItem {
   name: string;
   thumbnail: string; // 简略图URL或颜色
   description?: string;
-  type: GameType;
+  type: GameLibraryType;
   createdAt: number;
   updatedAt: number;
 }
