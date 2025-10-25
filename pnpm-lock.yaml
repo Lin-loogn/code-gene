@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       axios:
-        specifier: ^1.6.0
+        specifier: ^1.12.2
         version: 1.12.2
       clsx:
         specifier: ^2.0.0

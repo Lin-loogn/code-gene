@@ -138,5 +138,7 @@ export interface UserPreferences {
   [key: string]: any; // 灵活扩展
 }
 
+// ==================== 导出所有 API 类型 ====================
 
+export * from './api';
 
