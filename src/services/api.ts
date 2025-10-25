@@ -1,270 +1,166 @@
 /**
- * API 服务层
- * 单一职责：处理所有后端API调用
+ * 游戏 API 服务
+ * 单一职责：封装所有游戏相关的后端接口交互逻辑
  */
-import axios, { AxiosInstance, AxiosError } from 'axios';
-import { API_CONFIG, ERROR_MESSAGES } from '@/utils/constants';
-import { 
-  ApiResponse, 
-  CreateGameRequest, 
-  CreateGameResponse,
-  GameAsset 
-} from '@/types';
+import axios, { AxiosInstance } from 'axios';
+import type {
+  ApiResponse,
+  ChatRequestParams,
+  GetAssetsResponse,
+} from '@/types/api';
+
+// ==================== API 配置 ====================
+
+/** API 基础配置 */
+const API_CONFIG = {
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
+  timeout: 30000, // 30秒超时
+};
 
 /** 创建 axios 实例 */
-const createAxiosInstance = (): AxiosInstance => {
-  const instance = axios.create({
-    baseURL: API_CONFIG.BASE_URL,
-    timeout: API_CONFIG.TIMEOUT,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+const apiClient: AxiosInstance = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
 
-  // 请求拦截器
-  instance.interceptors.request.use(
-    (config) => {
-      // 未来可以在这里添加token等
-      return config;
-    },
-    (error) => {
-      return Promise.reject(error);
+// ==================== 请求/响应拦截器 ====================
+
+/** 请求拦截器 */
+apiClient.interceptors.request.use(
+  (config) => {
+    // TODO: 可以在这里添加 token 等认证信息
+    // const token = localStorage.getItem('token');
+    // if (token) {
+    //   config.headers.Authorization = `Bearer ${token}`;
+    // }
+    return config;
+  },
+  (error) => {
+    console.error('请求错误:', error);
+    return Promise.reject(error);
+  }
+);
+
+/** 响应拦截器 */
+apiClient.interceptors.response.use(
+  (response) => {
+    return response.data;
+  },
+  (error) => {
+    console.error('响应错误:', error);
+    
+    // 统一错误处理
+    if (error.response) {
+      // 服务器返回了错误状态码
+      const { status, data } = error.response;
+      switch (status) {
+        case 400:
+          console.error('请求参数错误');
+          break;
+        case 401:
+          console.error('未授权，请重新登录');
+          // TODO: 跳转到登录页
+          break;
+        case 403:
+          console.error('拒绝访问');
+          break;
+        case 404:
+          console.error('请求的资源不存在');
+          break;
+        case 500:
+          console.error('服务器内部错误');
+          break;
+        default:
+          console.error(`错误: ${status}`);
+      }
+      return Promise.reject(data || error.message);
+    } else if (error.request) {
+      // 请求已发出，但没有收到响应
+      console.error('网络错误，请检查网络连接');
+      return Promise.reject('网络错误，请检查网络连接');
+    } else {
+      // 请求配置出错
+      console.error('请求配置错误:', error.message);
+      return Promise.reject(error.message);
     }
-  );
-
-  // 响应拦截器
-  instance.interceptors.response.use(
-    (response) => response.data,
-    (error: AxiosError) => {
-      const errorMessage = handleApiError(error);
-      return Promise.reject(new Error(errorMessage));
-    }
-  );
-
-  return instance;
-};
-
-/** 统一错误处理 */
-const handleApiError = (error: AxiosError): string => {
-  if (error.code === 'ECONNABORTED') {
-    return ERROR_MESSAGES.TIMEOUT;
   }
-  
-  if (!error.response) {
-    return ERROR_MESSAGES.NETWORK_ERROR;
-  }
-  
-  const status = error.response.status;
-  
-  if (status >= 500) {
-    return ERROR_MESSAGES.SERVER_ERROR;
-  }
-  
-  // 尝试从响应中获取错误信息
-  const data = error.response.data as any;
-  return data?.message || data?.error || ERROR_MESSAGES.SERVER_ERROR;
-};
+);
 
-const apiClient = createAxiosInstance();
-
-// ==================== API 方法 ====================
+// ==================== AI 对话接口 ====================
 
 /**
- * 创建游戏
- * @param request 创建游戏请求参数
- * @returns 游戏配置和会话信息
+ * 流式对话生成游戏
+ * @param sessionId - 会话ID（前端使用雪花算法生成）
+ * @param params - 聊天请求参数
+ * @param _onEvent - SSE 事件回调（待实现）
+ * @returns Promise<void>
  */
-export const createGame = async (
-  request: CreateGameRequest
-): Promise<ApiResponse<CreateGameResponse>> => {
-  try {
-    const response = await apiClient.post<any, ApiResponse<CreateGameResponse>>(
-      API_CONFIG.ENDPOINTS.CREATE_GAME,
-      request
-    );
-    return response;
-  } catch (error) {
-    throw error;
+export const streamChat = async (
+  sessionId: number,
+  params: ChatRequestParams,
+  _onEvent: (event: string, data: any) => void
+): Promise<void> => {
+  // TODO: 实现 SSE 流式请求逻辑
+  const url = `${API_CONFIG.baseURL}/api/chat/${sessionId}`;
+  
+  // 构建 FormData（支持文件上传）
+  const formData = new FormData();
+  formData.append('message', params.message);
+  
+  if (params.orientation) {
+    formData.append('orientation', params.orientation);
   }
+  
+  if (params.gameContext) {
+    formData.append('gameContext', JSON.stringify(params.gameContext));
+  }
+  
+  if (params.userId) {
+    formData.append('userId', params.userId.toString());
+  }
+  
+  if (params.images && params.images.length > 0) {
+    params.images.forEach((image) => {
+      formData.append('images', image);
+    });
+  }
+  
+  // TODO: 使用 EventSource 或 fetch 实现 SSE 流式请求
+  console.log('streamChat 接口待实现:', { url, formData });
 };
+
+// ==================== 素材管理接口 ====================
 
 /**
  * 获取游戏素材列表
- * @returns 素材列表
+ * @param gameId - 游戏ID
+ * @param version - 版本号（可选，不传则返回最新版本）
+ * @returns Promise<GetAssetsResponse>
  */
-export const getGameAssets = async (): Promise<ApiResponse<GameAsset[]>> => {
-  try {
-    const response = await apiClient.get<any, ApiResponse<GameAsset[]>>(
-      API_CONFIG.ENDPOINTS.GET_ASSETS
-    );
-    return response;
-  } catch (error) {
-    throw error;
-  }
+export const getGameAssets = async (
+  gameId: number,
+  version?: number
+): Promise<ApiResponse<GetAssetsResponse>> => {
+  const params = version ? { version } : {};
+  return apiClient.get(`/api/assets/${gameId}`, { params });
 };
 
-/**
- * 上传游戏素材
- * @param file 文件对象
- * @returns 上传后的素材信息
- */
-export const uploadGameAsset = async (
-  file: File
-): Promise<ApiResponse<GameAsset>> => {
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    const response = await apiClient.post<any, ApiResponse<GameAsset>>(
-      API_CONFIG.ENDPOINTS.UPLOAD_ASSET,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
-    );
-    return response;
-  } catch (error) {
-    throw error;
-  }
-};
 
-// ==================== Mock API (开发阶段使用) ====================
+// ==================== 导出 ====================
 
-/**
- * Mock: 创建游戏
- * 实际开发中，后端准备好后可以切换到真实API
- */
-export const mockCreateGame = async (
-  request: CreateGameRequest
-): Promise<ApiResponse<CreateGameResponse>> => {
-  // 模拟网络延迟
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  
-  // 生成简单的Phaser游戏代码
-  const gameCode = generateMockGameCode(request.userMessage);
-  
-  return {
-    success: true,
-    data: {
-      game: {
-        id: `game_${Date.now()}`,
-        title: '我的小游戏',
-        description: request.userMessage,
-        code: gameCode,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      },
-      conversationId: request.conversationId || `conv_${Date.now()}`,
-      assistantMessage: `太棒了！我已经帮你创建了一个游戏！🎮\n\n这个游戏包含了你想要的功能，快去右边看看效果吧！`,
-    },
-  };
-};
-
-/**
- * 生成Mock游戏代码
- */
-const generateMockGameCode = (userMessage: string): string => {
-  return `
-const config = {
-  type: Phaser.AUTO,
-  width: 800,
-  height: 600,
-  parent: 'game-container',
-  backgroundColor: '#87CEEB',
-  physics: {
-    default: 'arcade',
-    arcade: {
-      gravity: { y: 300 },
-      debug: false
-    }
-  },
-  scene: {
-    preload: preload,
-    create: create,
-    update: update
-  }
-};
-
-const game = new Phaser.Game(config);
-
-function preload() {
-  // 这里可以加载素材
-}
-
-function create() {
-  // 添加文字提示
-  this.add.text(400, 300, '你的游戏：\\n${userMessage}', {
-    fontSize: '32px',
-    fill: '#fff',
-    align: 'center'
-  }).setOrigin(0.5);
-  
-  // 添加简单的交互
-  this.add.text(400, 400, '点击屏幕开始！', {
-    fontSize: '24px',
-    fill: '#ffff00'
-  }).setOrigin(0.5);
-  
-  // 创建一些星星
-  for (let i = 0; i < 50; i++) {
-    const x = Phaser.Math.Between(0, 800);
-    const y = Phaser.Math.Between(0, 600);
-    const star = this.add.circle(x, y, 2, 0xffffff);
-    
-    this.tweens.add({
-      targets: star,
-      alpha: 0.3,
-      duration: 1000,
-      yoyo: true,
-      repeat: -1,
-      delay: Math.random() * 1000
-    });
-  }
-}
-
-function update() {
-  // 游戏更新逻辑
-}
-  `;
-};
-
-/**
- * Mock: 获取游戏素材
- */
-export const mockGetGameAssets = async (): Promise<ApiResponse<GameAsset[]>> => {
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
-  return {
-    success: true,
-    data: [
-      {
-        id: 'asset_1',
-        name: '小恐龙',
-        type: 'sprite',
-        url: 'https://labs.phaser.io/assets/sprites/phaser-dude.png',
-        thumbnail: 'https://labs.phaser.io/assets/sprites/phaser-dude.png',
-        metadata: { width: 32, height: 48 },
-      },
-      {
-        id: 'asset_2',
-        name: '星星',
-        type: 'image',
-        url: 'https://labs.phaser.io/assets/sprites/star.png',
-        thumbnail: 'https://labs.phaser.io/assets/sprites/star.png',
-        metadata: { width: 24, height: 22 },
-      },
-    ],
-  };
-};
-
-// 导出：可以通过环境变量切换Mock/真实API
 export const gameApi = {
-  createGame: import.meta.env.VITE_USE_MOCK === 'true' ? mockCreateGame : createGame,
-  getAssets: import.meta.env.VITE_USE_MOCK === 'true' ? mockGetGameAssets : getGameAssets,
-  uploadAsset: uploadGameAsset,
+  // AI 对话
+  streamChat,
+  
+  // 素材管理
+  getGameAssets,
+  
+  // 游戏管理（暂时注释，等接口确认后再启用）
+  // getGameVersions,
+  // getGameRun,
 };
 
-
-
+export default gameApi;
