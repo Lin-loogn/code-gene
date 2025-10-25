@@ -143,7 +143,7 @@ export const mockCreateGame = async (
   await new Promise(resolve => setTimeout(resolve, 2000));
   
   // 生成简单的Phaser游戏代码
-  const gameCode = generateMockGameCode(request.userMessage, request.gameConfig);
+  generateMockGameCode(request.userMessage, request.gameConfig);
   
   return {
     success: true,
@@ -165,7 +165,7 @@ export const mockCreateGame = async (
 /**
  * 生成Mock游戏代码
  */
-const generateMockGameCode = (userMessage: string, gameConfig: CreateGameRequest['gameConfig']): string => {
+const generateMockGameCode = (_userMessage: string, _gameConfig: CreateGameRequest['gameConfig']): string => {
   return `
 const config = {
   type: Phaser.AUTO,
@@ -195,7 +195,7 @@ function preload() {
 
 function create() {
   // 添加文字提示
-  this.add.text(400, 300, '你的游戏：\\n${userMessage}', {
+  this.add.text(400, 300, '你的游戏：\\n${_userMessage}', {
     fontSize: '32px',
     fill: '#fff',
     align: 'center'

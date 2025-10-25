@@ -1,12 +1,12 @@
 /**
  * 游戏WebView组件
- * 单一职责：封装webview元素，提供游戏显示功能
+ * 单一职责：封装iframe元素，提供游戏显示功能
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/store/useGameStore';
-import { generateGameHTML } from '@/services/gameRunner';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { GAME_SERVER_CONFIG } from '@/utils/constants';
 
 interface GameWebViewProps {
   /** WebView宽度 */
@@ -29,59 +29,67 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
   title = 'Game WebView'
 }) => {
   const { currentGame, updateGameStatus } = useGameStore();
-  const webviewRef = useRef<any>(null); // Using 'any' for webview element
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 加载游戏到WebView
+  // 获取游戏URL
+  const getGameUrl = () => {
+    // 如果有当前游戏，使用游戏的URL，否则使用配置的游戏服务器URL
+    if (currentGame?.config?.url) {
+      return currentGame.config.url;
+    }
+    // 使用配置的游戏服务器URL
+    return GAME_SERVER_CONFIG.BASE_URL;
+  };
+
+  // 加载游戏到iframe
   useEffect(() => {
-    if (currentGame && webviewRef.current) {
+    if (iframeRef.current) {
       setIsLoading(true);
       setError(null);
       updateGameStatus('loading');
 
-      try {
-        const html = generateGameHTML(currentGame.config.code);
-        const blob = new Blob([html], { type: 'text/html' });
-        const url = URL.createObjectURL(blob);
-        
-        webviewRef.current.src = url;
+      const gameUrl = getGameUrl();
+      console.log('Loading game from URL:', gameUrl);
+      
+      iframeRef.current.src = gameUrl;
 
-        // 设置错误处理
-        webviewRef.current.addEventListener('did-fail-load', (event: any) => {
-          console.error('WebView loading error:', event);
-          setError('游戏加载失败');
-          updateGameStatus('error', '游戏加载失败');
-          setIsLoading(false);
-        });
-
-        webviewRef.current.addEventListener('crashed', () => {
-          console.error('WebView crashed');
-          setError('游戏运行崩溃');
-          updateGameStatus('error', '游戏运行崩溃');
-          setIsLoading(false);
-        });
-
-        webviewRef.current.addEventListener('dom-ready', () => {
-          setIsLoading(false);
-          updateGameStatus('running');
-          URL.revokeObjectURL(url);
-        });
-      } catch (err) {
-        setError('游戏初始化失败');
-        updateGameStatus('error', '游戏初始化失败');
+      // 设置加载完成处理
+      const handleLoad = () => {
         setIsLoading(false);
-      }
+        updateGameStatus('running');
+        console.log('Game loaded successfully');
+      };
+
+      // 设置错误处理
+      const handleError = () => {
+        console.error('Game loading error');
+        setError('游戏加载失败，请确保游戏服务器正在运行');
+        updateGameStatus('error', '游戏加载失败');
+        setIsLoading(false);
+      };
+
+      iframeRef.current.addEventListener('load', handleLoad);
+      iframeRef.current.addEventListener('error', handleError);
+
+      // 清理事件监听器
+      return () => {
+        if (iframeRef.current) {
+          iframeRef.current.removeEventListener('load', handleLoad);
+          iframeRef.current.removeEventListener('error', handleError);
+        }
+      };
     }
-  }, [currentGame?.config.id]);
+  }, [currentGame?.config?.id, currentGame?.config?.url]);
 
   // 重新加载游戏
   const handleReload = () => {
-    if (webviewRef.current && currentGame) {
+    if (iframeRef.current) {
       setIsLoading(true);
       setError(null);
       updateGameStatus('loading');
-      webviewRef.current.reload(); // WebView has a reload method
+      iframeRef.current.src = iframeRef.current.src; // 触发重新加载
     }
   };
 
@@ -96,12 +104,17 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
         height: `${height}px`
       }}
     >
-      <webview
-        ref={webviewRef}
+      <iframe
+        ref={iframeRef}
         className="w-full h-full border-0"
         title={title}
         src="about:blank" // Initial blank page
-        webpreferences="javascript=yes, contextIsolation=no" // Allow JS and no context isolation for easier debugging
+        allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
+        scrolling="no"
+        style={{
+          overflow: 'hidden'
+        }}
       />
 
       {/* 加载状态遮罩 */}

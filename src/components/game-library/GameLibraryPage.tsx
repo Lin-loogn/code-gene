@@ -6,14 +6,14 @@ import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { FixedMascotPanel } from '@/components/mascot';
 import { GameLibrary } from '@/components/game-library';
-import { GameType, GameLibraryItem } from '@/types';
+import { GameLibraryType, GameLibraryItem } from '@/types';
 
 export const GameLibraryPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<GameType>('my');
+  const [activeTab, setActiveTab] = useState<GameLibraryType>('my');
   const [mascotMessage, setMascotMessage] = useState('');
   
   // 为每个标签页维护独立的滚动位置
-  const [scrollPositions, setScrollPositions] = useState<Record<GameType, number>>({
+  const [scrollPositions, setScrollPositions] = useState<Record<GameLibraryType, number>>({
     my: 0,
     system: 0
   });
@@ -237,7 +237,7 @@ export const GameLibraryPage: React.FC = () => {
   }, [activeTab]);
 
   // 处理标签切换
-  const handleTabChange = (tab: GameType) => {
+  const handleTabChange = (tab: GameLibraryType) => {
     setActiveTab(tab);
     const message = tab === 'my' 
       ? '这些是你自己创建的游戏哦！可以随时编辑和分享～' 
@@ -306,7 +306,7 @@ export const GameLibraryPage: React.FC = () => {
               onDelete={handleDelete}
               scrollTop={scrollPositions[activeTab]}
               onScrollChange={handleScrollChange}
-              gameType={activeTab}
+              gameType={activeTab as 'my' | 'system'}
               activeTab={activeTab}
               onTabChange={handleTabChange}
             />
