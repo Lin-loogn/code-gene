@@ -6,8 +6,12 @@ import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { ChatPanel } from '@/components/chat';
 import { GamePanel } from '@/components/game-panel';
+import { GameDevelopmentLayout9x16 } from '@/components/layout/GameDevelopmentLayout9x16';
+import { useUIStore } from '@/store/useUIStore';
 
 export const GameDevelopmentPage: React.FC = () => {
+  const { gameAspectRatio } = useUIStore();
+  
   return (
     <div className="relative flex flex-col h-screen overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-orange-50">
       {/* 背景装饰 - 卡通云朵和星星 */}
@@ -26,18 +30,24 @@ export const GameDevelopmentPage: React.FC = () => {
       {/* 头部 */}
       <Header />
       
-      {/* 主内容区 */}
-      <div className="flex-1 flex overflow-hidden gap-8 p-8 relative z-10">
-        {/* 左侧聊天面板 - 固定宽度 */}
-        <div className="w-[440px] flex-shrink-0">
-          <ChatPanel />
+      {/* 主内容区 - 根据游戏比例调整布局 */}
+      {gameAspectRatio === '16:9' ? (
+        /* 16:9 横屏布局 - 左右分布 */
+        <div className="flex-1 flex overflow-hidden gap-8 p-8 relative z-10">
+          {/* 左侧聊天面板 - 固定宽度 */}
+          <div className="w-[440px] flex-shrink-0">
+            <ChatPanel />
+          </div>
+          
+          {/* 右侧游戏面板 - 自适应宽度 */}
+          <div className="flex-1 overflow-hidden">
+            <GamePanel />
+          </div>
         </div>
-        
-        {/* 右侧游戏面板 - 自适应宽度 */}
-        <div className="flex-1 overflow-hidden">
-          <GamePanel />
-        </div>
-      </div>
+      ) : (
+        /* 9:16 竖屏布局 - 专用布局 */
+        <GameDevelopmentLayout9x16 />
+      )}
     </div>
   );
 };

@@ -17,7 +17,7 @@ export const MessageList: React.FC = () => {
   }, [messages, isLoading]);
   
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 bg-gradient-to-b from-sky-50/30 to-blue-50/40 scrollbar-hide">
+    <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 bg-gradient-to-b from-sky-50/30 to-blue-50/40 homepage-scrollbar">
       {/* 消息列表 */}
       {messages.map((message) => (
         <MessageBubble key={message.id} message={message} />

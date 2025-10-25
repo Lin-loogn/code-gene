@@ -6,7 +6,7 @@ import { useUIStore } from '@/store/useUIStore';
 import { TABS } from '@/utils/constants';
 import { cn } from '@/utils/helpers';
 import * as Icons from 'lucide-react';
-import { Play } from 'lucide-react';
+import { RotateCcw, Gamepad2 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 
 export const GamePanel: React.FC = () => {
@@ -14,17 +14,33 @@ export const GamePanel: React.FC = () => {
   const { activeTab, setActiveTab } = useUIStore();
   const { currentGame, setCurrentGame, addToHistory } = useGameStore();
   
-  // 运行游戏 - 跳转到游戏游玩页面
+  // 运行/重启游戏
+  const handleRun = () => {
+    // 重启当前游戏或运行新游戏
+    if (currentGame) {
+      // 重新加载当前游戏
+      console.log('重启游戏:', currentGame.id);
+      // 这里可以添加重启游戏的逻辑
+    } else {
+      console.log('运行新游戏');
+      // 这里可以添加运行新游戏的逻辑
+    }
+  };
+
+  // 畅玩游戏 - 跳转到游戏游玩页面
   const handlePlay = () => {
+    const { gameAspectRatio } = useUIStore.getState();
+    
     if (currentGame && currentGame.config) {
-      // 如果有当前游戏，直接运行
-      navigate(`/play/${currentGame.config.id}`);
+      // 如果有当前游戏，直接运行，并传递当前宽高比
+      navigate(`/play/${currentGame.config.id}?aspect=${gameAspectRatio}`);
     } else {
       // 如果没有当前游戏，创建一个默认的测试游戏
       const defaultGame = {
         id: 'demo-game-' + Date.now(),
         title: '演示游戏',
         description: '这是一个演示游戏，用于测试游戏运行功能',
+        url: 'data:text/html,<html><body><h1>演示游戏</h1></body></html>',
         code: `
           // 演示游戏代码
           const canvas = document.getElementById('gameCanvas');
@@ -52,7 +68,7 @@ export const GamePanel: React.FC = () => {
       
       setCurrentGame(defaultGame);
       addToHistory(defaultGame);
-      navigate(`/play/${defaultGame.id}`);
+      navigate(`/play/${defaultGame.id}?aspect=${gameAspectRatio}`);
     }
   };
   
@@ -99,15 +115,28 @@ export const GamePanel: React.FC = () => {
           })}
         </div>
         
-        {/* 右侧：运行按钮 */}
-        <button 
-          onClick={handlePlay}
-          className="bg-gradient-to-br from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-bold px-8 py-3 rounded-2xl transition-all shadow-2xl flex items-center gap-3 text-lg transform hover:scale-110 border-3 border-white/50 relative z-10"
-          title={!currentGame ? '点击体验' : '运行游戏'}
-        >
-          <Play className="w-6 h-6 fill-white" /> 
-          <span>运行</span>
-        </button>
+        {/* 右侧：运行/重启按钮 + 畅玩按钮 */}
+        <div className="flex items-center gap-3 relative z-10">
+          {/* 运行/重启按钮 */}
+          <button 
+            onClick={handleRun}
+            className="bg-gradient-to-br from-blue-400 to-cyan-500 hover:from-blue-500 hover:to-cyan-600 text-white font-bold px-8 py-3 rounded-2xl transition-all shadow-2xl flex items-center gap-3 text-lg transform hover:scale-110 border-3 border-white/50"
+            title={!currentGame ? '运行新游戏' : '重启游戏'}
+          >
+            <RotateCcw className="w-6 h-6" /> 
+            <span>运行/重启</span>
+          </button>
+          
+          {/* 畅玩按钮 */}
+          <button 
+            onClick={handlePlay}
+            className="bg-gradient-to-br from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-bold px-8 py-3 rounded-2xl transition-all shadow-2xl flex items-center gap-3 text-lg transform hover:scale-110 border-3 border-white/50"
+            title={!currentGame ? '点击体验' : '畅玩游戏'}
+          >
+            <Gamepad2 className="w-6 h-6" /> 
+            <span>畅玩</span>
+          </button>
+        </div>
       </div>
       
       {/* 内容展示区 */}

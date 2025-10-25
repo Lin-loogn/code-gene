@@ -3,7 +3,7 @@
  * 单一职责：展示游戏列表，处理滚动和布局
  */
 import React, { useRef, useEffect, useCallback } from 'react';
-import { GameLibraryItem, GameType } from '@/types';
+import { GameLibraryItem, GameLibraryType } from '@/types';
 import { GameCard } from './GameCard';
 import { GameTabButtons } from './GameTabButtons';
 import bg02Image from '@/assets/images/bg02.jpg';
@@ -18,8 +18,8 @@ interface GameLibraryProps {
   scrollTop?: number;
   onScrollChange?: (scrollTop: number) => void;
   gameType?: 'my' | 'system'; // 添加游戏类型参数
-  activeTab: GameType; // 当前激活的标签
-  onTabChange: (tab: GameType) => void; // 标签切换回调
+  activeTab: GameLibraryType; // 当前激活的标签
+  onTabChange: (tab: GameLibraryType) => void; // 标签切换回调
 }
 
 export const GameLibrary: React.FC<GameLibraryProps> = ({
@@ -131,7 +131,7 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
           </div>
         ) : (
           // 游戏网格 - 每行3个，响应式
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">  
             {games.map((game) => (
               <GameCard
                 key={game.id}

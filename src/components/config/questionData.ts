@@ -24,6 +24,12 @@ const gameStyles = [
   { id: 'other', name: '其他风格', emoji: '🎨', description: '我有独特的想法' }
 ];
 
+// 游戏方向选项
+const gameOrientations = [
+  { id: 'landscape', name: '横屏游戏', emoji: '🖥️', description: '16:9比例，适合电脑和横屏设备，视野更宽广' },
+  { id: 'portrait', name: '竖屏游戏', emoji: '📱', description: '9:16比例，适合手机竖屏，操作更便捷' }
+];
+
 // 游戏操作选项
 const gameControls = [
   { id: 'keyboard', name: '键盘操作', emoji: '⌨️', description: '使用键盘方向键和空格键' },
@@ -54,6 +60,11 @@ export const getQuestionData = (currentStep: ConfigStep): ConfigQuestion => {
           { id: 'new', name: '进行新的游戏开发', emoji: '✨', description: '从零开始创造全新的游戏' },
           { id: 'existing', name: '基于已有的游戏开发', emoji: '🔄', description: '继续编辑之前创建的游戏' }
         ]
+      };
+    case 'gameOrientation':
+      return {
+        title: '你的游戏是横屏还是竖屏？',
+        options: gameOrientations
       };
     case 'gameType':
       return {
