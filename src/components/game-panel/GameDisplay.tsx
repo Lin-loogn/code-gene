@@ -61,7 +61,7 @@ export const GameDisplay: React.FC<GameDisplayProps> = () => {
       {/* 游戏内容区 */}
       <div 
         ref={containerRef}
-        className="flex-1 relative flex items-center justify-center"
+        className="flex-1 relative flex items-center justify-center overflow-hidden"
         style={{
           backgroundImage: `url(${animeSkyBackground})`,
           backgroundSize: 'cover',
