@@ -4,6 +4,7 @@
  */
 import { spawn } from 'child_process';
 import { createServer } from 'vite';
+import path from 'path';
 
 const VITE_PORT = 12354;
 const VITE_DEV_SERVER_URL = `http://localhost:${VITE_PORT}`;
@@ -31,11 +32,20 @@ async function startVite() {
 function startElectron() {
   console.log('🚀 正在启动 Electron...');
   
+  // 使用本地安装的 Electron
+  const electronPath = process.platform === 'win32'
+    ? path.join(process.cwd(), 'node_modules', '.bin', 'electron.cmd')
+    : path.join(process.cwd(), 'node_modules', '.bin', 'electron');
+  
+  console.log(`Electron 路径: ${electronPath}`);
+  
   const electronProcess = spawn(
-    'electron',
+    electronPath,
     ['.'],
     {
       stdio: 'inherit',
+      shell: process.platform === 'win32', // Windows 需要 shell
+      cwd: process.cwd(),
       env: {
         ...process.env,
         NODE_ENV: 'development',
@@ -43,6 +53,11 @@ function startElectron() {
       },
     }
   );
+
+  electronProcess.on('error', (error) => {
+    console.error('Electron 启动失败:', error);
+    process.exit(1);
+  });
 
   electronProcess.on('close', (code) => {
     console.log(`Electron 进程退出，代码: ${code}`);

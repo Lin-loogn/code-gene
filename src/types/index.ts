@@ -144,6 +144,44 @@ export interface DevelopmentConfig {
   gameControl: GameControl;
 }
 
+// ==================== 游戏游玩相关类型 ====================
+
+/** 游戏状态 */
+export type GamePlayState = 
+  | 'loading'    // 加载中
+  | 'ready'      // 准备开始
+  | 'playing'    // 游戏中
+  | 'paused'     // 已暂停
+  | 'gameOver'   // 游戏结束
+  | 'victory';   // 胜利
+
+/** 吉祥物动画状态 */
+export type MascotAnimation = 
+  | 'idle'          // 待机（浮动+眨眼）
+  | 'talking'       // 说话（嘴部动画）
+  | 'cheering'      // 加油（挥手）
+  | 'celebrating'   // 庆祝（跳跃+撒花）
+  | 'sad';          // 失落（低头）
+
+/** 游戏数据 */
+export interface GamePlayData {
+  score: number;
+  lives: number;
+  level: number;
+  timeElapsed?: number;
+  combo?: number;
+}
+
+/** 对话气泡变体 */
+export type DialogueVariant = 'default' | 'success' | 'warning' | 'info';
+
+/** 游戏控制 */
+export interface GamePlayControls {
+  pause: boolean;
+  muted: boolean;
+  fullscreen: boolean;
+}
+
 // ==================== 扩展性预留 ====================
 
 /** 
