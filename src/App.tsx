@@ -5,7 +5,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { HomePage } from '@/pages/HomePage';
-import { GameSelectePage } from '@/pages/GameSelectePage';
+import { GameSelectPage } from '@/pages/GameSelectPage';
 import { GameDevelopmentPage } from '@/pages/GameDevelopmentPage';
 import { DevelopmentConfigPage } from '@/pages/DevelopmentConfigPage';
 import { HelpPage } from '@/pages/HelpPage';
@@ -20,7 +20,7 @@ const App: React.FC = () => {
         <Route path="/home" element={<HomePage />} />
         
         {/* 游戏库页面 */}
-        <Route path="/select" element={<GameSelectePage />} />
+        <Route path="/select" element={<GameSelectPage />} />
         
         {/* 开发前配置页面 */}
         <Route path="/config" element={<DevelopmentConfigPage />} />

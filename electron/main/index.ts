@@ -32,17 +32,17 @@ function createWindow() {
     },
   });
 
-  // 窗口准备好后显示，避免闪烁
+  // 窗口准备好后显示并最大化，避免闪烁
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
+    mainWindow?.maximize(); // 最大化窗口（不是全屏）
   });
 
   // 加载应用
   if (VITE_DEV_SERVER_URL) {
     // 开发环境：加载 Vite 开发服务器
     mainWindow.loadURL(VITE_DEV_SERVER_URL);
-    // 打开开发者工具
-    mainWindow.webContents.openDevTools();
+    // 注意：开发环境下不自动打开开发者工具，需要时按 F12 或 Ctrl+Shift+I
   } else {
     // 生产环境：加载构建后的文件
     mainWindow.loadFile(path.join(__dirname, '../../dist/index.html'));
@@ -104,7 +104,7 @@ ipcMain.handle('get-app-path', () => {
  */
 if (isDev) {
   // 监听渲染进程的崩溃
-  app.on('render-process-gone', (event, webContents, details) => {
+  app.on('render-process-gone', (_event, _webContents, details) => {
     console.error('渲染进程崩溃:', details);
   });
 }

@@ -5,6 +5,7 @@
 import React, { useRef } from 'react';
 import { GameWebView } from './GameWebView';
 import bg04Image from '../../assets/images/bg04.jpeg';
+import { GAME_SERVER_CONFIG_9x16 } from '@/utils/constants';
 
 
 export const GameDisplay9x16: React.FC = () => {
@@ -65,6 +66,7 @@ export const GameDisplay9x16: React.FC = () => {
           width={gameSize.width}
           height={gameSize.height}
           title="Game Display 9x16"
+          serverUrl={GAME_SERVER_CONFIG_9x16.BASE_URL}
         />
       </div>
     </div>

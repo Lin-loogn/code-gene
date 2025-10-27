@@ -19,10 +19,10 @@ export const GamePanel: React.FC = () => {
     // 重启当前游戏或运行新游戏
     if (currentGame) {
       // 重新加载当前游戏
-      console.log('重启游戏:', currentGame.id);
+      // 重启游戏
       // 这里可以添加重启游戏的逻辑
     } else {
-      console.log('运行新游戏');
+      // 运行新游戏
       // 这里可以添加运行新游戏的逻辑
     }
   };
@@ -94,7 +94,7 @@ export const GamePanel: React.FC = () => {
         {/* 左侧：Tab切换按钮 */}
         <div className="flex items-center gap-2 relative z-10">
           {TABS.filter(tab => !tab.disabled).map((tab) => {
-            const Icon = (Icons as any)[tab.icon];
+            const Icon = Icons[tab.icon as keyof typeof Icons];
             const isActive = activeTab === tab.key;
             
             return (
