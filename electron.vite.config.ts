@@ -4,6 +4,10 @@
  */
 import { defineConfig } from 'vite';
 import path from 'path';
+import { readFileSync } from 'fs';
+
+// 读取 package.json 依赖
+const packageJson = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
 
 export default defineConfig({
   build: {
@@ -22,21 +26,22 @@ export default defineConfig({
         'fs',
         'url',
         'module',
-        ...Object.keys(require('./package.json').dependencies || {}),
+        ...Object.keys(packageJson.dependencies || {}),
       ],
       output: {
         entryFileNames: '[name]/index.js',
+        format: 'cjs',
+        exports: 'auto',
       },
     },
     minify: process.env.NODE_ENV === 'production',
     sourcemap: process.env.NODE_ENV === 'development',
-    emptyOutDir: true,
+    emptyOutDir: false, // 不删除 dist-electron 目录，保留 package.json
   },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
-    browserField: false,
     mainFields: ['module', 'jsnext:main', 'jsnext'],
   },
 });

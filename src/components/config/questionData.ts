@@ -26,8 +26,8 @@ const gameStyles = [
 
 // 游戏方向选项
 const gameOrientations = [
-  { id: 'landscape', name: '横屏游戏', emoji: '📱', description: '适合电脑和横屏设备，视野更宽广' },
-  { id: 'portrait', name: '竖屏游戏', emoji: '📲', description: '适合手机竖屏，操作更便捷' }
+  { id: 'landscape', name: '横屏游戏', emoji: '🖥️', description: '16:9比例，适合电脑和横屏设备，视野更宽广' },
+  { id: 'portrait', name: '竖屏游戏', emoji: '📱', description: '9:16比例，适合手机竖屏，操作更便捷' }
 ];
 
 // 游戏操作选项

@@ -1,10 +1,7 @@
 /**
  * 游戏游玩模块导出文件
  */
-export { GameMascotPanel } from './GameMascotPanel';
-export { GameCanvas } from './GameCanvas';
-export { GameToolbar } from './GameToolbar';
-export { GameControls } from './GameControls';
-export { GameDialogue } from './GameDialogue';
-export { GameMascotAvatar } from './GameMascotAvatar';
+export { GamePlayDisplay } from './GamePlayDisplay';
+export { GameDisplay16x9 } from './GameDisplay16x9';
+export { GameDisplay9x16 } from './GameDisplay9x16';
 

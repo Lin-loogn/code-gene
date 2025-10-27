@@ -2,10 +2,10 @@
  * 游戏对话文案配置
  * 根据游戏状态提供智能对话
  */
-import { GameState } from '@/types/gameplay';
+import { GamePlayState } from '@/types';
 
 // 对话文案映射
-export const GAME_DIALOGUES: Record<GameState, string[]> = {
+export const GAME_DIALOGUES: Record<GamePlayState, string[]> = {
   loading: [
     '游戏正在加载中...稍等一下下哦！⏳',
     '马上就好啦，准备好了吗？🎮',
@@ -52,7 +52,7 @@ export const GAME_DIALOGUES: Record<GameState, string[]> = {
 };
 
 // 获取随机对话
-export const getRandomDialogue = (state: GameState): string => {
+export const getRandomDialogue = (state: GamePlayState): string => {
   const dialogues = GAME_DIALOGUES[state];
   return dialogues[Math.floor(Math.random() * dialogues.length)];
 };

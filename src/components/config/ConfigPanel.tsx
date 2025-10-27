@@ -9,7 +9,7 @@ import { ConfigStep } from './types';
 interface ConfigPanelProps {
   currentStep: ConfigStep;
   selectedOptions: Record<string, any>;
-  onOptionSelect: (option: any) => void;
+  onOptionSelect: (option: { id: string; name: string }) => void;
   onBack: () => void;
   onStartDevelopment: () => void;
   onGoToGameLibrary: () => void;
