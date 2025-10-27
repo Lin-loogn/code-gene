@@ -19,7 +19,7 @@ export default defineConfig({
   },
   base: './', // Electron 需要相对路径
   server: {
-    port: 12354,
+    port: 13333,
     open: false, // Electron 模式下不自动打开浏览器
   },
   build: {

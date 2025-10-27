@@ -137,6 +137,41 @@ export interface UserPreferences {
   [key: string]: any; // 灵活扩展
 }
 
+// ==================== 游戏游玩相关类型 ====================
+
+/** 游戏游玩状态 */
+export type GamePlayState = 
+  | 'loading'    // 加载中
+  | 'ready'      // 准备就绪
+  | 'playing'    // 游戏中
+  | 'paused'     // 暂停
+  | 'gameOver'   // 游戏结束
+  | 'victory';   // 胜利
+
+/** 吉祥物动画状态 */
+export type MascotAnimation = 
+  | 'idle'        // 待机
+  | 'cheering'    // 欢呼
+  | 'sad'         // 难过
+  | 'celebrating' // 庆祝
+  | 'thinking';   // 思考
+
+/** 游戏数据 */
+export interface GamePlayData {
+  score: number;
+  lives: number;
+  level: number;
+  timeElapsed: number;
+  combo: number;
+}
+
+/** 游戏控制状态 */
+export interface GamePlayControls {
+  pause: boolean;
+  muted: boolean;
+  fullscreen: boolean;
+}
+
 // ==================== 导出所有 API 类型 ====================
 
 export * from './api';

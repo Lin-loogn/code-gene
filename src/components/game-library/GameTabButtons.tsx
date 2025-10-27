@@ -3,18 +3,18 @@
  * 单一职责：处理"我的游戏"和"系统游戏"的切换
  */
 import React from 'react';
-import { GameLibraryType } from '@/types';
+import { GameType } from '@/types';
 
 interface GameTabButtonsProps {
-  activeTab: GameLibraryType;
-  onTabChange: (tab: GameLibraryType) => void;
+  activeTab: GameType;
+  onTabChange: (tab: GameType) => void;
 }
 
 export const GameTabButtons: React.FC<GameTabButtonsProps> = ({
   activeTab,
   onTabChange
 }) => {
-  const tabs: { key: GameLibraryType; label: string }[] = [
+  const tabs: { key: GameType; label: string }[] = [
     { key: 'my', label: '我的游戏' },
     { key: 'system', label: '系统游戏' }
   ];
