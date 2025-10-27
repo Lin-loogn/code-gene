@@ -3,7 +3,7 @@
  * 单一职责：展示游戏列表，处理滚动和布局
  */
 import React, { useRef, useEffect, useCallback } from 'react';
-import { GameLibraryItem, GameLibraryType } from '@/types';
+import { GameLibraryItem, GameType } from '@/types';
 import { GameCard } from './GameCard';
 import { GameTabButtons } from './GameTabButtons';
 import bg02Image from '@/assets/images/bg02.jpg';

@@ -3,9 +3,10 @@
  * 单一职责：展示和管理游戏素材
  */
 import React, { useEffect, useState } from 'react';
-import { GameAsset } from '@/types';
+import { AssetInfo } from '@/types/api';
 import { gameApi } from '@/services/api';
 import { formatFileSize } from '@/utils/helpers';
+import { useGameStore } from '@/store/useGameStore';
 import { Image, Music, Package, Loader2, Upload } from 'lucide-react';
 
 // 素材类型图标映射
@@ -18,25 +19,39 @@ const AssetIconMap = {
 };
 
 export const GameAssets: React.FC = () => {
-  const [assets, setAssets] = useState<GameAsset[]>([]);
+  const { currentGame } = useGameStore();
+  const [assets, setAssets] = useState<AssetInfo[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
   // 加载素材列表
   useEffect(() => {
-    loadAssets();
-  }, []);
+    if (currentGame?.config?.id) {
+      loadAssets();
+    }
+  }, [currentGame?.config?.id]);
   
   const loadAssets = async () => {
+    if (!currentGame?.config?.id) {
+      setError('没有选择游戏');
+      return;
+    }
+    
     setLoading(true);
     setError(null);
     
     try {
-      const response = await gameApi.getAssets();
+      // 将字符串ID转换为数字（如果API需要数字类型的gameId）
+      const gameId = parseInt(currentGame.config.id, 10);
+      if (isNaN(gameId)) {
+        throw new Error('无效的游戏ID');
+      }
+      
+      const response = await gameApi.getGameAssets(gameId);
       if (response.success && response.data) {
-        setAssets(response.data);
+        setAssets(response.data.assets || []);
       } else {
-        throw new Error(response.error || '加载素材失败');
+        throw new Error(response.msg || '加载素材失败');
       }
     } catch (err) {
       console.error('Load assets error:', err);
@@ -128,7 +143,7 @@ export const GameAssets: React.FC = () => {
 };
 
 // 素材卡片组件
-const AssetCard: React.FC<{ asset: GameAsset }> = ({ asset }) => {
+const AssetCard: React.FC<{ asset: AssetInfo }> = ({ asset }) => {
   const Icon = AssetIconMap[asset.type] || Package;
   
   return (
@@ -169,10 +184,10 @@ const AssetCard: React.FC<{ asset: GameAsset }> = ({ asset }) => {
             </p>
           )}
           
-          {/* 元数据 */}
-          {asset.metadata && (asset.metadata.width || asset.metadata.height) && (
+          {/* 尺寸信息 */}
+          {(asset.width || asset.height) && (
             <p className="text-xs text-purple-600 font-bold bg-purple-100 px-2 py-1 rounded-full">
-              {asset.metadata.width} × {asset.metadata.height}
+              {asset.width} × {asset.height}
             </p>
           )}
         </div>

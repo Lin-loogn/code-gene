@@ -1,166 +1,143 @@
-/**
- * 游戏 API 服务
- * 单一职责：封装所有游戏相关的后端接口交互逻辑
+
+// ==================== 消息相关类型 ====================
+
+/** 消息发送者类型 */
+export type MessageRole = 'user' | 'assistant' | 'system';
+
+/** 消息状态 */
+export type MessageStatus = 'sending' | 'success' | 'error';
+
+/** 聊天消息接口 */
+export interface ChatMessage {
+  id: string;
+  role: MessageRole;
+  content: string;
+  timestamp: number;
+  status?: MessageStatus;
+  // 扩展字段：未来可能需要附加数据
+  metadata?: Record<string, any>;
+}
+
+// ==================== 游戏相关类型 ====================
+
+/** 游戏状态 */
+export type GameStatus = 'idle' | 'loading' | 'running' | 'paused' | 'error';
+
+/** 游戏配置接口 */
+export interface GameConfig {
+  id: string;
+  title: string;
+  description?: string;
+  code: string; // 游戏的JS/TS代码
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** 游戏运行时信息 */
+export interface GameRuntime {
+  config: GameConfig;
+  status: GameStatus;
+  error?: string;
+}
+
+// ==================== 游戏素材相关类型 ====================
+
+/** 素材类型 */
+export type AssetType = 'image' | 'audio' | 'sprite' | 'tilemap' | 'other';
+
+/** 游戏素材接口 */
+export interface GameAsset {
+  id: string;
+  name: string;
+  type: AssetType;
+  url: string;
+  thumbnail?: string;
+  size?: number; // 文件大小(bytes)
+  metadata?: {
+    width?: number;
+    height?: number;
+    duration?: number; // 音频时长
+    [key: string]: any;
+  };
+}
+
+// ==================== API 相关类型 ====================
+
+/** API 响应基础接口 */
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+/** 创建游戏请求 */
+export interface CreateGameRequest {
+  userMessage: string; // 用户的自然语言描述
+  conversationId?: string; // 会话ID，用于上下文关联
+}
+
+/** 创建游戏响应 */
+export interface CreateGameResponse {
+  game: GameConfig;
+  conversationId: string;
+  assistantMessage: string; // AI的回复消息
+}
+
+// ==================== UI 相关类型 ====================
+
+/** Tab 类型 */
+export type TabType = 'game' | 'assets' | 'code'; // code预留给未来的代码查看功能
+
+/** Tab 配置 */
+export interface TabConfig {
+  key: TabType;
+  label: string;
+  icon?: string;
+  disabled?: boolean; // 是否禁用（用于未实现的功能）
+}
+
+// ==================== 游戏库相关类型 ====================
+
+/** 游戏类型 */
+export type GameType = 'my' | 'system'; // 我的游戏 | 系统游戏
+
+/** 游戏库游戏信息 */
+export interface GameLibraryItem {
+  id: string;
+  name: string;
+  thumbnail: string; // 简略图URL或颜色
+  description?: string;
+  type: GameType;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// ==================== 扩展性预留 ====================
+
+/** 
+ * 扩展点：代码查看功能（未来实现）
+ * 预留接口定义，方便后续扩展
  */
-import axios, { AxiosInstance } from 'axios';
-import type {
-  ApiResponse,
-  ChatRequestParams,
-  GetAssetsResponse,
-} from '@/types/api';
-
-// ==================== API 配置 ====================
-
-/** API 基础配置 */
-const API_CONFIG = {
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
-  timeout: 30000, // 30秒超时
-};
-
-/** 创建 axios 实例 */
-const apiClient: AxiosInstance = axios.create({
-  baseURL: API_CONFIG.baseURL,
-  timeout: API_CONFIG.timeout,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// ==================== 请求/响应拦截器 ====================
-
-/** 请求拦截器 */
-apiClient.interceptors.request.use(
-  (config) => {
-    // TODO: 可以在这里添加 token 等认证信息
-    // const token = localStorage.getItem('token');
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
-    return config;
-  },
-  (error) => {
-    console.error('请求错误:', error);
-    return Promise.reject(error);
-  }
-);
-
-/** 响应拦截器 */
-apiClient.interceptors.response.use(
-  (response) => {
-    return response.data;
-  },
-  (error) => {
-    console.error('响应错误:', error);
-    
-    // 统一错误处理
-    if (error.response) {
-      // 服务器返回了错误状态码
-      const { status, data } = error.response;
-      switch (status) {
-        case 400:
-          console.error('请求参数错误');
-          break;
-        case 401:
-          console.error('未授权，请重新登录');
-          // TODO: 跳转到登录页
-          break;
-        case 403:
-          console.error('拒绝访问');
-          break;
-        case 404:
-          console.error('请求的资源不存在');
-          break;
-        case 500:
-          console.error('服务器内部错误');
-          break;
-        default:
-          console.error(`错误: ${status}`);
-      }
-      return Promise.reject(data || error.message);
-    } else if (error.request) {
-      // 请求已发出，但没有收到响应
-      console.error('网络错误，请检查网络连接');
-      return Promise.reject('网络错误，请检查网络连接');
-    } else {
-      // 请求配置出错
-      console.error('请求配置错误:', error.message);
-      return Promise.reject(error.message);
-    }
-  }
-);
-
-// ==================== AI 对话接口 ====================
-
-/**
- * 流式对话生成游戏
- * @param sessionId - 会话ID（前端使用雪花算法生成）
- * @param params - 聊天请求参数
- * @param _onEvent - SSE 事件回调（待实现）
- * @returns Promise<void>
- */
-export const streamChat = async (
-  sessionId: number,
-  params: ChatRequestParams,
-  _onEvent: (event: string, data: any) => void
-): Promise<void> => {
-  // TODO: 实现 SSE 流式请求逻辑
-  const url = `${API_CONFIG.baseURL}/api/chat/${sessionId}`;
-  
-  // 构建 FormData（支持文件上传）
-  const formData = new FormData();
-  formData.append('message', params.message);
-  
-  if (params.orientation) {
-    formData.append('orientation', params.orientation);
-  }
-  
-  if (params.gameContext) {
-    formData.append('gameContext', JSON.stringify(params.gameContext));
-  }
-  
-  if (params.userId) {
-    formData.append('userId', params.userId.toString());
-  }
-  
-  if (params.images && params.images.length > 0) {
-    params.images.forEach((image) => {
-      formData.append('images', image);
-    });
-  }
-  
-  // TODO: 使用 EventSource 或 fetch 实现 SSE 流式请求
-  console.log('streamChat 接口待实现:', { url, formData });
-};
-
-// ==================== 素材管理接口 ====================
+export interface CodeViewConfig {
+  language: 'javascript' | 'typescript';
+  code: string;
+  readOnly: boolean;
+  theme?: 'light' | 'dark';
+}
 
 /**
- * 获取游戏素材列表
- * @param gameId - 游戏ID
- * @param version - 版本号（可选，不传则返回最新版本）
- * @returns Promise<GetAssetsResponse>
+ * 扩展点：用户配置
+ * 未来可能需要的用户设置
  */
-export const getGameAssets = async (
-  gameId: number,
-  version?: number
-): Promise<ApiResponse<GetAssetsResponse>> => {
-  const params = version ? { version } : {};
-  return apiClient.get(`/api/assets/${gameId}`, { params });
-};
+export interface UserPreferences {
+  theme?: 'light' | 'dark';
+  fontSize?: number;
+  enableSound?: boolean;
+  [key: string]: any; // 灵活扩展
+}
 
+// ==================== 导出所有 API 类型 ====================
 
-// ==================== 导出 ====================
+export * from './api';
 
-export const gameApi = {
-  // AI 对话
-  streamChat,
-  
-  // 素材管理
-  getGameAssets,
-  
-  // 游戏管理（暂时注释，等接口确认后再启用）
-  // getGameVersions,
-  // getGameRun,
-};
-
-export default gameApi;
