@@ -48,7 +48,7 @@ export const DevelopmentConfigPage: React.FC = () => {
   };
 
   // 处理选项选择和步骤切换
-  const handleOptionSelect = (option: any) => {
+  const handleOptionSelect = (option: { id: string; name: string }) => {
     setSelectedOptions(prev => ({ ...prev, [currentStep]: option }));
     
     // 将选择保存到开发配置store

@@ -17,9 +17,9 @@ export const FunctionButtons: React.FC = () => {
   // 运行/重启游戏
   const handleRun = () => {
     if (currentGame) {
-      console.log('重启游戏:', currentGame.id);
+      // 重启游戏
     } else {
-      console.log('运行新游戏');
+      // 运行新游戏
     }
   };
 
