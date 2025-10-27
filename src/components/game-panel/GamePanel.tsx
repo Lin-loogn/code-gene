@@ -6,7 +6,7 @@ import { useUIStore } from '@/store/useUIStore';
 import { TABS } from '@/utils/constants';
 import { cn } from '@/utils/helpers';
 import * as Icons from 'lucide-react';
-import { Play, RotateCcw, Gamepad2 } from 'lucide-react';
+import { RotateCcw, Gamepad2 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 
 export const GamePanel: React.FC = () => {
@@ -19,25 +19,28 @@ export const GamePanel: React.FC = () => {
     // 重启当前游戏或运行新游戏
     if (currentGame) {
       // 重新加载当前游戏
-      console.log('重启游戏:', currentGame.id);
+      // 重启游戏
       // 这里可以添加重启游戏的逻辑
     } else {
-      console.log('运行新游戏');
+      // 运行新游戏
       // 这里可以添加运行新游戏的逻辑
     }
   };
 
   // 畅玩游戏 - 跳转到游戏游玩页面
   const handlePlay = () => {
+    const { gameAspectRatio } = useUIStore.getState();
+    
     if (currentGame && currentGame.config) {
-      // 如果有当前游戏，直接运行
-      navigate(`/play/${currentGame.config.id}`);
+      // 如果有当前游戏，直接运行，并传递当前宽高比
+      navigate(`/play/${currentGame.config.id}?aspect=${gameAspectRatio}`);
     } else {
       // 如果没有当前游戏，创建一个默认的测试游戏
       const defaultGame = {
         id: 'demo-game-' + Date.now(),
         title: '演示游戏',
         description: '这是一个演示游戏，用于测试游戏运行功能',
+        url: 'data:text/html,<html><body><h1>演示游戏</h1></body></html>',
         code: `
           // 演示游戏代码
           const canvas = document.getElementById('gameCanvas');
@@ -65,7 +68,7 @@ export const GamePanel: React.FC = () => {
       
       setCurrentGame(defaultGame);
       addToHistory(defaultGame);
-      navigate(`/play/${defaultGame.id}`);
+      navigate(`/play/${defaultGame.id}?aspect=${gameAspectRatio}`);
     }
   };
   
@@ -91,7 +94,7 @@ export const GamePanel: React.FC = () => {
         {/* 左侧：Tab切换按钮 */}
         <div className="flex items-center gap-2 relative z-10">
           {TABS.filter(tab => !tab.disabled).map((tab) => {
-            const Icon = (Icons as any)[tab.icon];
+            const Icon = Icons[tab.icon as keyof typeof Icons];
             const isActive = activeTab === tab.key;
             
             return (

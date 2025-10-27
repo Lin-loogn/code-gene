@@ -14,6 +14,17 @@ export const API_CONFIG = {
   },
 };
 
+/** 游戏服务器配置 */
+export const GAME_SERVER_CONFIG = {
+  BASE_URL: import.meta.env.VITE_GAME_SERVER_URL || 'http://localhost:2333',
+  TIMEOUT: 10000, // 10秒
+};
+
+/** 9:16模式游戏服务器配置 */
+export const GAME_SERVER_CONFIG_9x16 = {
+  BASE_URL: import.meta.env.VITE_GAME_SERVER_URL_9x16 || 'http://localhost:3000',
+  TIMEOUT: 10000, // 10秒
+};
 /** Tab 配置 */
 export const TABS = [
   { key: 'game' as const, label: '游戏展示', icon: 'Gamepad2' },

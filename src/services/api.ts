@@ -133,6 +133,102 @@ export const streamChat = async (
 };
 
 // ==================== 素材管理接口 ====================
+ * Mock: 创建游戏
+ * 实际开发中，后端准备好后可以切换到真实API
+ */
+export const mockCreateGame = async (
+  request: CreateGameRequest
+): Promise<ApiResponse<CreateGameResponse>> => {
+  // 模拟网络延迟
+  await new Promise(resolve => setTimeout(resolve, 2000));
+  
+  // 生成简单的Phaser游戏代码
+  generateMockGameCode(request.userMessage, request.gameConfig);
+  
+  return {
+    success: true,
+    data: {
+      game: {
+        id: `game_${Date.now()}`,
+        title: '我的小游戏',
+        description: request.userMessage,
+        url: `https://mock-game-server.com/game/${Date.now()}`,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      },
+      conversationId: request.conversationId || `conv_${Date.now()}`,
+      assistantMessage: `太棒了！我已经帮你创建了一个游戏！🎮\n\n这个游戏包含了你想要的功能，快去右边看看效果吧！`,
+    },
+  };
+};
+
+/**
+ * 生成Mock游戏代码
+ */
+const generateMockGameCode = (_userMessage: string, _gameConfig: CreateGameRequest['gameConfig']): string => {
+  return `
+const config = {
+  type: Phaser.AUTO,
+  width: 800,
+  height: 600,
+  parent: 'game-container',
+  backgroundColor: '#87CEEB',
+  physics: {
+    default: 'arcade',
+    arcade: {
+      gravity: { y: 300 },
+      debug: false
+    }
+  },
+  scene: {
+    preload: preload,
+    create: create,
+    update: update
+  }
+};
+
+const game = new Phaser.Game(config);
+
+function preload() {
+  // 这里可以加载素材
+}
+
+function create() {
+  // 添加文字提示
+  this.add.text(400, 300, '你的游戏：\\n${_userMessage}', {
+    fontSize: '32px',
+    fill: '#fff',
+    align: 'center'
+  }).setOrigin(0.5);
+  
+  // 添加简单的交互
+  this.add.text(400, 400, '点击屏幕开始！', {
+    fontSize: '24px',
+    fill: '#ffff00'
+  }).setOrigin(0.5);
+  
+  // 创建一些星星
+  for (let i = 0; i < 50; i++) {
+    const x = Phaser.Math.Between(0, 800);
+    const y = Phaser.Math.Between(0, 600);
+    const star = this.add.circle(x, y, 2, 0xffffff);
+    
+    this.tweens.add({
+      targets: star,
+      alpha: 0.3,
+      duration: 1000,
+      yoyo: true,
+      repeat: -1,
+      delay: Math.random() * 1000
+    });
+  }
+}
+
+function update() {
+  // 游戏更新逻辑
+}
+  `;
+};
 
 /**
  * 获取游戏素材列表

@@ -36,5 +36,8 @@ release
 *.AppImage
 *.deb
 
+# RTG HTML files
+rtg_html
+game-remake
 
 

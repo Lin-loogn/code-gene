@@ -8,6 +8,7 @@ import { MessageInput } from './MessageInput.tsx';
 import { useChatStore } from '@/store/useChatStore';
 import { useGameStore } from '@/store/useGameStore';
 import { useUIStore } from '@/store/useUIStore';
+import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
 import { gameApi } from '@/services/api';
 import { WELCOME_MESSAGES } from '@/utils/constants';
 import { Smartphone, Monitor } from 'lucide-react';
@@ -24,6 +25,7 @@ export const ChatPanel: React.FC = () => {
   
   const { setCurrentGame, addToHistory, updateGameStatus } = useGameStore();
   const { gameAspectRatio, setGameAspectRatio } = useUIStore();
+  const { config: developmentConfig } = useDevelopmentConfigStore();
   
   // 初始化欢迎消息
   useEffect(() => {
@@ -49,10 +51,25 @@ export const ChatPanel: React.FC = () => {
     setLoading(true);
     
     try {
+      // 准备游戏配置参数
+      const gameConfig = developmentConfig ? {
+        gameType: developmentConfig.gameType,
+        gameStyle: developmentConfig.gameStyle,
+        gameOrientation: developmentConfig.gameOrientation,
+        gameControl: developmentConfig.gameControl,
+      } : {
+        // 默认配置
+        gameType: 'platform' as const,
+        gameStyle: 'cute' as const,
+        gameOrientation: 'landscape' as const,
+        gameControl: 'keyboard' as const,
+      };
+
       // 调用API创建游戏
       const response = await gameApi.createGame({
         userMessage: content,
         conversationId: conversationId || undefined,
+        gameConfig,
       });
       
       if (response.success && response.data) {
