@@ -35,7 +35,7 @@ interface GamePlayStore {
   resetGamePlay: () => void;
 }
 
-const initialGameData: GameData = {
+const initialGameData: GamePlayData = {
   score: 0,
   lives: 3,
   level: 1,
@@ -43,7 +43,7 @@ const initialGameData: GameData = {
   combo: 0,
 };
 
-const initialControls: GameControls = {
+const initialControls: GamePlayControls = {
   pause: false,
   muted: false,
   fullscreen: false,

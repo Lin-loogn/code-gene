@@ -18,8 +18,8 @@ interface GameLibraryProps {
   scrollTop?: number;
   onScrollChange?: (scrollTop: number) => void;
   gameType?: 'my' | 'system'; // 添加游戏类型参数
-  activeTab: GameLibraryType; // 当前激活的标签
-  onTabChange: (tab: GameLibraryType) => void; // 标签切换回调
+  activeTab: GameType; // 当前激活的标签
+  onTabChange: (tab: GameType) => void; // 标签切换回调
 }
 
 export const GameLibrary: React.FC<GameLibraryProps> = ({
