@@ -19,6 +19,8 @@ interface GameWebViewProps {
   className?: string;
   /** WebView标题 */
   title?: string;
+  /** 游戏服务器URL（可选，默认使用GAME_SERVER_CONFIG） */
+  serverUrl?: string;
 }
 
 export const GameWebView: React.FC<GameWebViewProps> = ({
@@ -26,7 +28,8 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
   height,
   showLoadingState = true,
   className = '',
-  title = 'Game WebView'
+  title = 'Game WebView',
+  serverUrl
 }) => {
   const { currentGame, updateGameStatus } = useGameStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -38,6 +41,10 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
     // 如果有当前游戏，使用游戏的URL，否则使用配置的游戏服务器URL
     if (currentGame?.config?.url) {
       return currentGame.config.url;
+    }
+    // 如果传入了serverUrl，使用传入的URL
+    if (serverUrl) {
+      return serverUrl;
     }
     // 使用配置的游戏服务器URL
     return GAME_SERVER_CONFIG.BASE_URL;
@@ -51,7 +58,7 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
       updateGameStatus('loading');
 
       const gameUrl = getGameUrl();
-      console.log('Loading game from URL:', gameUrl);
+      // 加载游戏URL
       
       iframeRef.current.src = gameUrl;
 
@@ -59,12 +66,12 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
       const handleLoad = () => {
         setIsLoading(false);
         updateGameStatus('running');
-        console.log('Game loaded successfully');
+        // 游戏加载成功
       };
 
       // 设置错误处理
       const handleError = () => {
-        console.error('Game loading error');
+        // 游戏加载失败
         setError('游戏加载失败，请确保游戏服务器正在运行');
         updateGameStatus('error', '游戏加载失败');
         setIsLoading(false);

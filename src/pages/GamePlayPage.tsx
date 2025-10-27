@@ -54,10 +54,10 @@ export const GamePlayPage: React.FC = () => {
     }
     
     // 从历史记录中查找游戏 - 需要从GameConfig转换
-    const gameConfig = gameHistory.find((g: any) => g.id === gameId);
+    const gameConfig = gameHistory.find((g) => g.id === gameId);
     if (gameConfig) {
       // 转换为GameLibraryItem格式
-      const game: any = {
+      const game = {
         id: gameConfig.id,
         name: gameConfig.title,
         description: gameConfig.description || '一个有趣的游戏',

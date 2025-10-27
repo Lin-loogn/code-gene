@@ -2,21 +2,21 @@
  * 游戏游玩状态管理
  */
 import { create } from 'zustand';
-import { GameState, MascotAnimation, GameData, GameControls } from '@/types/gameplay';
+import { GamePlayState, MascotAnimation, GamePlayData, GamePlayControls } from '@/types';
 import { GameLibraryItem } from '@/types';
 import { getRandomDialogue } from '@/utils/gameDialogues';
 
 interface GamePlayStore {
   // 游戏基础信息
   currentGame: GameLibraryItem | null;
-  gameState: GameState;
+  gameState: GamePlayState;
   
   // 控制状态
-  controls: GameControls;
+  controls: GamePlayControls;
   isLoading: boolean;
   
   // 游戏数据
-  gameData: GameData;
+  gameData: GamePlayData;
   
   // 对话状态
   currentDialogue: string;
@@ -24,12 +24,12 @@ interface GamePlayStore {
   
   // Actions
   setCurrentGame: (game: GameLibraryItem | null) => void;
-  setGameState: (state: GameState) => void;
+  setGameState: (state: GamePlayState) => void;
   togglePause: () => void;
   toggleSound: () => void;
   toggleFullscreen: () => void;
   restartGame: () => void;
-  updateGameData: (data: Partial<GameData>) => void;
+  updateGameData: (data: Partial<GamePlayData>) => void;
   setDialogue: (message: string) => void;
   setMascotAnimation: (animation: MascotAnimation) => void;
   resetGamePlay: () => void;
