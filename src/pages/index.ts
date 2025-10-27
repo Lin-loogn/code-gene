@@ -5,7 +5,7 @@
 export { HomePage } from './HomePage';
 export { GameDevelopmentPage } from './GameDevelopmentPage';
 export { DevelopmentConfigPage } from './DevelopmentConfigPage';
-export { GameSelectPage } from './GameSelectPage';
+export { GameSelectePage } from './GameSelectePage';
 export { HelpPage } from './HelpPage';
 export { GamePlayPage } from './GamePlayPage';
 
