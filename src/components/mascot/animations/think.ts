@@ -2,13 +2,13 @@ import type { AnimationConfig } from './idle';
 
 // ========== 完整思考动画（A+B+C，只取第一个B变体） ==========
 
-/** 思考 - 开心（A:开始思考 + B:思考中 + C:停止思考） */
+/** 思考 - Happy（A:开始思考 + B:思考中 + C:停止思考） */
 export const THINK_HAPPY: AnimationConfig = {
   name: 'thinkHappy',
   displayName: '思考(开心)',
   frames: [
     // A - 开始思考（2帧）
-    // 注意：开心状态的A是A_2文件夹
+    // 注意：Happy状态的A是A_2文件夹
     ...Array.from({ length: 2 }, (_, i) => ({
       path: `Think/Happy/A_2/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
@@ -19,7 +19,7 @@ export const THINK_HAPPY: AnimationConfig = {
       delay: 125
     })),
     // C - 停止思考（2帧）
-    // 注意：开心状态的C是C_2文件夹
+    // 注意：Happy状态的C是C_2文件夹
     ...Array.from({ length: 2 }, (_, i) => ({
       path: `Think/Happy/C_2/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
@@ -28,7 +28,7 @@ export const THINK_HAPPY: AnimationConfig = {
   loop: false,
 };
 
-/** 思考 - 普通（A:开始思考 + B:思考中 + C:停止思考） */
+/** 思考 - Normal（A:开始思考 + B:思考中 + C:停止思考） */
 export const THINK_NORMAL: AnimationConfig = {
   name: 'thinkNormal',
   displayName: '思考(普通)',
@@ -76,9 +76,9 @@ export const THINK_POOR: AnimationConfig = {
   loop: false,
 };
 
-// ========== 独立思考循环动画（仅B段，用于持续思考状态） ==========
+// ========== 独立思考Loop动画（仅B段，用于持续思考状态） ==========
 
-/** 思考循环 - 开心1（仅B段循环） */
+/** 思考Loop - Happy1（仅B段Loop） */
 export const THINK_LOOP_HAPPY_1: AnimationConfig = {
   name: 'thinkLoopHappy1',
   displayName: '思考循环(开心1)',
@@ -89,7 +89,7 @@ export const THINK_LOOP_HAPPY_1: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 开心2（仅B段循环） */
+/** 思考Loop - Happy2（仅B段Loop） */
 export const THINK_LOOP_HAPPY_2: AnimationConfig = {
   name: 'thinkLoopHappy2',
   displayName: '思考循环(开心2)',
@@ -100,7 +100,7 @@ export const THINK_LOOP_HAPPY_2: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 开心3（仅B段循环） */
+/** 思考Loop - Happy3（仅B段Loop） */
 export const THINK_LOOP_HAPPY_3: AnimationConfig = {
   name: 'thinkLoopHappy3',
   displayName: '思考循环(开心3)',
@@ -111,7 +111,7 @@ export const THINK_LOOP_HAPPY_3: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 开心4（仅B段循环） */
+/** 思考Loop - Happy4（仅B段Loop） */
 export const THINK_LOOP_HAPPY_4: AnimationConfig = {
   name: 'thinkLoopHappy4',
   displayName: '思考循环(开心4)',
@@ -122,7 +122,7 @@ export const THINK_LOOP_HAPPY_4: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 开心5（仅B段循环） */
+/** 思考Loop - Happy5（仅B段Loop） */
 export const THINK_LOOP_HAPPY_5: AnimationConfig = {
   name: 'thinkLoopHappy5',
   displayName: '思考循环(开心5)',
@@ -133,7 +133,7 @@ export const THINK_LOOP_HAPPY_5: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 普通1（仅B段循环） */
+/** 思考Loop - Normal1（仅B段Loop） */
 export const THINK_LOOP_NORMAL_1: AnimationConfig = {
   name: 'thinkLoopNormal1',
   displayName: '思考循环(普通1)',
@@ -144,7 +144,7 @@ export const THINK_LOOP_NORMAL_1: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 普通2（仅B段循环） */
+/** 思考Loop - Normal2（仅B段Loop） */
 export const THINK_LOOP_NORMAL_2: AnimationConfig = {
   name: 'thinkLoopNormal2',
   displayName: '思考循环(普通2)',
@@ -155,7 +155,7 @@ export const THINK_LOOP_NORMAL_2: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 普通3（仅B段循环） */
+/** 思考Loop - Normal3（仅B段Loop） */
 export const THINK_LOOP_NORMAL_3: AnimationConfig = {
   name: 'thinkLoopNormal3',
   displayName: '思考循环(普通3)',
@@ -166,7 +166,7 @@ export const THINK_LOOP_NORMAL_3: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 普通4（仅B段循环） */
+/** 思考Loop - Normal4（仅B段Loop） */
 export const THINK_LOOP_NORMAL_4: AnimationConfig = {
   name: 'thinkLoopNormal4',
   displayName: '思考循环(普通4)',
@@ -177,7 +177,7 @@ export const THINK_LOOP_NORMAL_4: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 普通5（仅B段循环） */
+/** 思考Loop - Normal5（仅B段Loop） */
 export const THINK_LOOP_NORMAL_5: AnimationConfig = {
   name: 'thinkLoopNormal5',
   displayName: '思考循环(普通5)',
@@ -188,7 +188,7 @@ export const THINK_LOOP_NORMAL_5: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 状态不佳1（仅B段循环） */
+/** 思考Loop - 状态不佳1（仅B段Loop） */
 export const THINK_LOOP_POOR_1: AnimationConfig = {
   name: 'thinkLoopPoor1',
   displayName: '思考循环(状态不佳1)',
@@ -199,7 +199,7 @@ export const THINK_LOOP_POOR_1: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 状态不佳2（仅B段循环） */
+/** 思考Loop - 状态不佳2（仅B段Loop） */
 export const THINK_LOOP_POOR_2: AnimationConfig = {
   name: 'thinkLoopPoor2',
   displayName: '思考循环(状态不佳2)',
@@ -210,7 +210,7 @@ export const THINK_LOOP_POOR_2: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 状态不佳3（仅B段循环） */
+/** 思考Loop - 状态不佳3（仅B段Loop） */
 export const THINK_LOOP_POOR_3: AnimationConfig = {
   name: 'thinkLoopPoor3',
   displayName: '思考循环(状态不佳3)',
@@ -221,7 +221,7 @@ export const THINK_LOOP_POOR_3: AnimationConfig = {
   loop: true,
 };
 
-/** 思考循环 - 状态不佳4（仅B段循环） */
+/** 思考Loop - 状态不佳4（仅B段Loop） */
 export const THINK_LOOP_POOR_4: AnimationConfig = {
   name: 'thinkLoopPoor4',
   displayName: '思考循环(状态不佳4)',
@@ -239,7 +239,7 @@ export const THINK_ANIMATIONS: Record<string, AnimationConfig> = {
   thinkNormal: THINK_NORMAL,
   thinkPoor: THINK_POOR,
   
-  // 独立思考循环（仅B段，提供多个变体供随机选择）
+  // 独立思考Loop（仅B段，提供多个变体供随机选择）
   thinkLoopHappy1: THINK_LOOP_HAPPY_1,
   thinkLoopHappy2: THINK_LOOP_HAPPY_2,
   thinkLoopHappy3: THINK_LOOP_HAPPY_3,

@@ -1,8 +1,8 @@
 import type { AnimationConfig } from './idle';
 
-// ========== 开心状态收礼物 (Happy) ==========
+// ========== Happy状态收礼物 (Happy) ==========
 
-/** 收礼物 - 开心 - 从后面 */
+/** 收礼物 - Happy - 从后面 */
 export const GIFT_HAPPY_BACK: AnimationConfig = {
   name: 'giftHappyBack',
   displayName: '收礼物(开心-从后面)',
@@ -23,7 +23,7 @@ export const GIFT_HAPPY_BACK: AnimationConfig = {
   loop: false,
 };
 
-/** 收礼物 - 开心 - 从前面 */
+/** 收礼物 - Happy - 从前面 */
 export const GIFT_HAPPY_FRONT: AnimationConfig = {
   name: 'giftHappyFront',
   displayName: '收礼物(开心-从前面)',
@@ -39,9 +39,9 @@ export const GIFT_HAPPY_FRONT: AnimationConfig = {
   loop: false,
 };
 
-// ========== 普通状态收礼物 (Normal) ==========
+// ========== Normal状态收礼物 (Normal) ==========
 
-/** 收礼物 - 普通 - 从后面 */
+/** 收礼物 - Normal - 从后面 */
 export const GIFT_NORMAL_BACK: AnimationConfig = {
   name: 'giftNormalBack',
   displayName: '收礼物(普通-从后面)',
@@ -67,7 +67,7 @@ export const GIFT_NORMAL_BACK: AnimationConfig = {
   loop: false,
 };
 
-/** 收礼物 - 普通 - 从前面 */
+/** 收礼物 - Normal - 从前面 */
 export const GIFT_NORMAL_FRONT: AnimationConfig = {
   name: 'giftNormalFront',
   displayName: '收礼物(普通-从前面)',
@@ -88,9 +88,9 @@ export const GIFT_NORMAL_FRONT: AnimationConfig = {
   loop: false,
 };
 
-// ========== 生病状态收礼物 (Ill) ==========
+// ========== Ill状态收礼物 (Ill) ==========
 
-/** 收礼物 - 生病 - 从后面 */
+/** 收礼物 - Ill - 从后面 */
 export const GIFT_ILL_BACK: AnimationConfig = {
   name: 'giftIllBack',
   displayName: '收礼物(生病-从后面)',
@@ -101,17 +101,17 @@ export const GIFT_ILL_BACK: AnimationConfig = {
   loop: false,
 };
 
-/** 收礼物 - 生病 - 从前面 */
+/** 收礼物 - Ill - 从前面 */
 export const GIFT_ILL_FRONT: AnimationConfig = {
   name: 'giftIllFront',
   displayName: '收礼物(生病-从前面)',
   frames: [
-    { path: 'Gift/Ill/front_lay/收礼物手_000_1375.png', delay: 1375 },
+    { path: 'Gift/Ill/front_lay/ReceiveGiftHand_000_1375.png', delay: 1375 },
     ...Array.from({ length: 4 }, (_, i) => ({
-      path: `Gift/Ill/front_lay/收礼物手_${String(i + 1).padStart(3, '0')}_125.png`,
+      path: `Gift/Ill/front_lay/ReceiveGiftHand_${String(i + 1).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    { path: 'Gift/Ill/front_lay/收礼物手_005_875.png', delay: 875 },
+    { path: 'Gift/Ill/front_lay/ReceiveGiftHand_005_875.png', delay: 875 },
   ],
   loop: false,
 };
@@ -155,15 +155,15 @@ export const GIFT_POOR_FRONT: AnimationConfig = {
 
 // 导出礼物动画集合
 export const GIFT_ANIMATIONS: Record<string, AnimationConfig> = {
-  // 开心状态
+  // Happy状态
   giftHappyBack: GIFT_HAPPY_BACK,
   giftHappyFront: GIFT_HAPPY_FRONT,
   
-  // 普通状态
+  // Normal状态
   giftNormalBack: GIFT_NORMAL_BACK,
   giftNormalFront: GIFT_NORMAL_FRONT,
   
-  // 生病状态
+  // Ill状态
   giftIllBack: GIFT_ILL_BACK,
   giftIllFront: GIFT_ILL_FRONT,
   

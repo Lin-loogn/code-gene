@@ -2,7 +2,7 @@ import type { AnimationConfig } from './idle';
 
 // ========== 向下切换 (Down) - 情绪变差的过渡 ==========
 
-/** 向下切换 - 开心 */
+/** 向下切换 - Happy */
 export const SWITCH_DOWN_HAPPY: AnimationConfig = {
   name: 'switchDownHappy',
   displayName: '向下切换(开心)',
@@ -21,7 +21,7 @@ export const SWITCH_DOWN_HAPPY: AnimationConfig = {
   loop: false,
 };
 
-/** 向下切换 - 普通 */
+/** 向下切换 - Normal */
 export const SWITCH_DOWN_NORMAL: AnimationConfig = {
   name: 'switchDownNormal',
   displayName: '向下切换(普通)',
@@ -64,7 +64,7 @@ export const SWITCH_DOWN_POOR: AnimationConfig = {
 
 // ========== 向上切换 (Up) - 情绪变好的过渡 ==========
 
-/** 向上切换 - 普通 */
+/** 向上切换 - Normal */
 export const SWITCH_UP_NORMAL: AnimationConfig = {
   name: 'switchUpNormal',
   displayName: '向上切换(普通)',
@@ -90,19 +90,19 @@ export const SWITCH_UP_POOR: AnimationConfig = {
   name: 'switchUpPoor',
   displayName: '向上切换(状态不佳)',
   frames: [
-    { path: 'Switch/Up/PoorCondition/补_000_125.png', delay: 125 },
-    { path: 'Switch/Up/PoorCondition/补_001_125.png', delay: 125 },
-    { path: 'Switch/Up/PoorCondition/补_002_250.png', delay: 250 },
+    { path: 'Switch/Up/PoorCondition/Supplement_000_125.png', delay: 125 },
+    { path: 'Switch/Up/PoorCondition/Supplement_001_125.png', delay: 125 },
+    { path: 'Switch/Up/PoorCondition/Supplement_002_250.png', delay: 250 },
     ...Array.from({ length: 7 }, (_, i) => ({  
-      path: `Switch/Up/PoorCondition/补_${String(i + 3).padStart(3, '0')}_125.png`,
+      path: `Switch/Up/PoorCondition/Supplement_${String(i + 3).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    { path: 'Switch/Up/PoorCondition/补_010_250.png', delay: 250 },  
+    { path: 'Switch/Up/PoorCondition/Supplement_010_250.png', delay: 250 },  
   ],
   loop: false,
 };
 
-/** 向上切换 - 生病 */
+/** 向上切换 - Ill */
 export const SWITCH_UP_ILL: AnimationConfig = {
   name: 'switchUpIll',
   displayName: '向上切换(生病)',
@@ -118,7 +118,7 @@ export const SWITCH_UP_ILL: AnimationConfig = {
       delay: 125
     })),
     ...Array.from({ length: 7 }, (_, i) => ({
-      path: `Switch/Up/Ill/时间轴 1_${String(i + 7).padStart(3, '0')}_125.png`,
+      path: `Switch/Up/Ill/Timeline 1_${String(i + 7).padStart(3, '0')}_125.png`,
       delay: 125
     })),
   ],
@@ -127,7 +127,7 @@ export const SWITCH_UP_ILL: AnimationConfig = {
 
 // ========== 饥饿切换 (Hunger) - 饥饿状态的过渡 ==========
 
-/** 饥饿切换 - 开心 */
+/** 饥饿切换 - Happy */
 export const SWITCH_HUNGER_HAPPY: AnimationConfig = {
   name: 'switchHungerHappy',
   displayName: '饥饿切换(开心)',
@@ -144,7 +144,7 @@ export const SWITCH_HUNGER_HAPPY: AnimationConfig = {
   loop: false,
 };
 
-/** 饥饿切换 - 普通 */
+/** 饥饿切换 - Normal */
 export const SWITCH_HUNGER_NORMAL: AnimationConfig = {
   name: 'switchHungerNormal',
   displayName: '饥饿切换(普通)',
@@ -174,7 +174,7 @@ export const SWITCH_HUNGER_POOR: AnimationConfig = {
 
 // ========== 口渴切换 (Thirsty) - 口渴状态的过渡 ==========
 
-/** 口渴切换 - 普通 */
+/** 口渴切换 - Normal */
 export const SWITCH_THIRSTY_NORMAL: AnimationConfig = {
   name: 'switchThirstyNormal',
   displayName: '口渴切换(普通)',

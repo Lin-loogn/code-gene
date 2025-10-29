@@ -1,21 +1,21 @@
 import type { AnimationConfig } from './idle';
 
-// ========== 指着自己说话 (Self) - A+B+C ==========
+// ========== PointSelfTalk (Self) - A+B+C ==========
 
-/** 指着自己说话（A + B_1 + C，只取第一个B） */
+/** PointSelfTalk（A + B_1 + C，只取第一个B） */
 export const SAY_SELF: AnimationConfig = {
   name: 'saySelf',
   displayName: '指着自己说话',
   frames: [
     // A - 开始（6帧）
     ...Array.from({ length: 5 }, (_, i) => ({
-      path: `Say/Self/A/指着自己说话_${String(i).padStart(3, '0')}_125.png`,
+      path: `Say/Self/A/PointSelfTalk_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    { path: 'Say/Self/A/指着自己说话_005_500.png', delay: 500 },
-    // B - 循环（15帧，只取 B_1）
+    { path: 'Say/Self/A/PointSelfTalk_005_500.png', delay: 500 },
+    // B - Loop（15帧，只取 B_1）
     ...Array.from({ length: 15 }, (_, i) => ({
-      path: `Say/Self/B_1/时间轴_${String(i).padStart(3, '0')}_125.png`,
+      path: `Say/Self/B_1/Timeline_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
     // C - 结束（4帧）
@@ -36,17 +36,17 @@ export const SAY_SERIOUS: AnimationConfig = {
   frames: [
     // A - 开始（4帧）
     ...Array.from({ length: 4 }, (_, i) => ({
-      path: `Say/Serious/A/说话前抱胸_${String(i).padStart(3, '0')}_125.png`,
+      path: `Say/Serious/A/CrossArmsBefore_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    // B - 循环（4帧）
+    // B - Loop（4帧）
     ...Array.from({ length: 4 }, (_, i) => ({
-      path: `Say/Serious/B/说话啊吧啊吧_${String(i).padStart(3, '0')}_125.png`,
+      path: `Say/Serious/B/TalkingMouth_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
     // C - 结束（4帧）
     ...Array.from({ length: 4 }, (_, i) => ({
-      path: `Say/Serious/C/放下抱胸_${String(i).padStart(3, '0')}_125.png`,
+      path: `Say/Serious/C/UnCrossArms_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
   ],
@@ -65,7 +65,7 @@ export const SAY_SHINING: AnimationConfig = {
       path: `Say/Shining/A/talkstar_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    // B - 循环（6帧，只取 B_1）
+    // B - Loop（6帧，只取 B_1）
     ...Array.from({ length: 6 }, (_, i) => {
       const delay = i === 5 ? 250 : 125;
       return {
@@ -94,7 +94,7 @@ export const SAY_SHY: AnimationConfig = {
       path: `Say/Shy/A/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
     })),
-    // B - 循环（5帧，只取第一个 B）
+    // B - Loop（5帧，只取第一个 B）
     ...Array.from({ length: 5 }, (_, i) => ({
       path: `Say/Shy/B/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125

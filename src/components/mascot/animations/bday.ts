@@ -11,7 +11,7 @@ export const BDAY_COMPLETE: AnimationConfig = {
       delay: 125
     })),
     
-    // B - 庆祝循环阶段（45帧）
+    // B - 庆祝Loop阶段（45帧）
     ...Array.from({ length: 45 }, (_, i) => ({
       path: `BDay/B/B_${String(i).padStart(3, '0')}_125.png`,
       delay: 125

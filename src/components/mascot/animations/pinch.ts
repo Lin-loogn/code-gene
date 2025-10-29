@@ -2,14 +2,14 @@ import type { AnimationConfig } from './idle';
 
 // ========== 捏脸动画 - A+B+C 完整序列 ==========
 
-/** 捏脸 - 开心 */
+/** 捏脸 - Happy */
 export const PINCH_HAPPY: AnimationConfig = {
   name: 'pinchHappy',
   displayName: '捏脸(开心)',
   frames: [
     // A - 开始（1帧）
     { path: 'Pinch/Happy/A/_000_125.png', delay: 125 },
-    // B - 循环（6帧，只取第一个B）
+    // B - Loop（6帧，只取第一个B）
     ...Array.from({ length: 6 }, (_, i) => ({
       path: `Pinch/Happy/B/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
@@ -26,14 +26,14 @@ export const PINCH_HAPPY: AnimationConfig = {
   loop: false,
 };
 
-/** 捏脸 - 普通 */
+/** 捏脸 - Normal */
 export const PINCH_NORMAL: AnimationConfig = {
   name: 'pinchNormal',
   displayName: '捏脸(普通)',
   frames: [
     // A - 开始（1帧）
     { path: 'Pinch/Nomal/A/_000_125.png', delay: 125 },
-    // B - 循环（6帧）
+    // B - Loop（6帧）
     ...Array.from({ length: 6 }, (_, i) => ({
       path: `Pinch/Nomal/B/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
@@ -57,7 +57,7 @@ export const PINCH_POOR: AnimationConfig = {
   frames: [
     // A - 开始（1帧）
     { path: 'Pinch/PoorCondition/A/_000_125.png', delay: 125 },
-    // B - 循环（6帧）
+    // B - Loop（6帧）
     ...Array.from({ length: 6 }, (_, i) => ({
       path: `Pinch/PoorCondition/B/_${String(i).padStart(3, '0')}_125.png`,
       delay: 125
