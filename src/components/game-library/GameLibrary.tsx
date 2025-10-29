@@ -88,7 +88,7 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-2xl border-3 border-cyan-200 overflow-hidden h-full flex flex-col relative"
+      className="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-white/50 overflow-hidden h-full flex flex-col relative"
       style={{
         backgroundImage: `url(${backgroundImage})`,
         backgroundSize: 'cover',
@@ -96,12 +96,12 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
         backgroundRepeat: 'no-repeat'
       }}
     >
-      {/* 背景遮罩层，增加透明度 */}
-      <div className="absolute inset-0 bg-white/60 backdrop-blur-sm"></div>
+      {/* 背景遮罩层 */}
+      <div className="absolute inset-0 bg-white/70 backdrop-blur-sm"></div>
       
       {/* 标签切换按钮 */}
-      <div className="relative z-10 px-6 pt-6 pb-6 flex justify-center">
-        <div className="w-2/3">
+      <div className="relative z-10 px-8 pt-8 pb-6 flex justify-center">
+        <div className="w-full max-w-md">
           <GameTabButtons 
             activeTab={activeTab}
             onTabChange={onTabChange}
@@ -112,8 +112,12 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
       {/* 游戏网格容器 */}
       <div 
         ref={scrollContainerRef}
-        className="relative z-10 flex-1 overflow-y-auto px-6 pb-6"
+        className="relative z-10 flex-1 overflow-y-auto px-8 pb-8"
         onScroll={handleScroll}
+        style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: '#93c5fd #e0f2fe'
+        }}
       >
         {games.length === 0 ? (
           // 空状态
@@ -130,8 +134,8 @@ export const GameLibrary: React.FC<GameLibraryProps> = ({
             </button>
           </div>
         ) : (
-          // 游戏网格 - 每行3个，响应式
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          // 游戏网格 - 每行3个，卡片更紧凑
+          <div className="grid grid-cols-3 gap-5">
             {games.map((game) => (
               <GameCard
                 key={game.id}

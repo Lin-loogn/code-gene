@@ -40,4 +40,5 @@ release
 rtg_html
 game-remake
 
-
+# Mascot animation assets
+src/assets/mascot/

@@ -4,13 +4,11 @@
  */
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
-import { FixedMascotPanel } from '@/components/mascot';
 import { GameLibrary } from '@/components/game-library';
 import { GameType, GameLibraryItem } from '@/types';
 
 export const GameSelectePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<GameType>('my');
-  const [mascotMessage, setMascotMessage] = useState('');
   
   // 为每个标签页维护独立的滚动位置
   const [scrollPositions, setScrollPositions] = useState<Record<GameType, number>>({
@@ -239,31 +237,27 @@ export const GameSelectePage: React.FC = () => {
   // 处理标签切换
   const handleTabChange = (tab: GameType) => {
     setActiveTab(tab);
-    const message = tab === 'my' 
-      ? '这些是你自己创建的游戏哦！可以随时编辑和分享～' 
-      : '系统游戏有很多有趣的模板，你可以参考学习呢！';
-    setMascotMessage(message);
   };
 
   // 处理游戏操作
   const handlePlay = (game: GameLibraryItem) => {
-    setMascotMessage(`准备开始玩"${game.name}"啦！🎮 加油哦～`);
+    console.log('Play:', game.name);
     // TODO: 实现游戏启动逻辑
   };
 
   const handleEdit = (game: GameLibraryItem) => {
-    setMascotMessage(`开始编辑"${game.name}"！让我来帮你一起改进这个游戏吧～`);
+    console.log('Edit:', game.name);
     // TODO: 实现游戏编辑逻辑
     window.location.href = '/development';
   };
 
   const handleShare = (game: GameLibraryItem) => {
-    setMascotMessage(`"${game.name}"分享成功！朋友们一定会喜欢的～`);
+    console.log('Share:', game.name);
     // TODO: 实现游戏分享逻辑
   };
 
   const handleDelete = (game: GameLibraryItem) => {
-    setMascotMessage(`确定要删除"${game.name}"吗？这个操作不能撤销哦！⚠️`);
+    console.log('Delete:', game.name);
     // TODO: 实现游戏删除逻辑
   };
 
@@ -277,40 +271,26 @@ export const GameSelectePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-light">
+    <div className="flex flex-col h-screen overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-purple-50">
       {/* 头部导航栏 */}
       <Header />
       
-      {/* 主内容区 */}
-      <div className="flex-1 flex overflow-hidden gap-6 p-6">
-        {/* 左侧吉祥物区域 - 占1/3宽度 */}
-        <div className="w-1/3 flex-shrink-0">
-          <FixedMascotPanel 
-            message={mascotMessage}
-            onMessageChange={setMascotMessage}
+      {/* 主内容区 - 添加左右留白和最大宽度限制 */}
+      <div className="flex-1 flex justify-center overflow-hidden px-8 py-8">
+        <div className="w-full max-w-6xl flex flex-col overflow-hidden">
+          {/* 游戏库展示 */}
+          <GameLibrary
+            games={filteredGames}
+            onPlay={handlePlay}
+            onEdit={handleEdit}
+            onShare={handleShare}
+            onDelete={handleDelete}
+            scrollTop={scrollPositions[activeTab]}
+            onScrollChange={handleScrollChange}
+            gameType={activeTab}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
           />
-        </div>
-        
-        {/* 分隔线 */}
-        <div className="w-0.5 bg-secondary/30 self-stretch"></div>
-        
-        {/* 右侧游戏库区域 - 占2/3宽度 */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* 游戏库展示 - 包含标签切换 */}
-          <div className="flex-1 overflow-hidden">
-            <GameLibrary
-              games={filteredGames}
-              onPlay={handlePlay}
-              onEdit={handleEdit}
-              onShare={handleShare}
-              onDelete={handleDelete}
-              scrollTop={scrollPositions[activeTab]}
-              onScrollChange={handleScrollChange}
-              gameType={activeTab}
-              activeTab={activeTab}
-              onTabChange={handleTabChange}
-            />
-          </div>
         </div>
       </div>
     </div>

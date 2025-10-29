@@ -9,6 +9,7 @@ import { GameDevelopmentPage } from '@/pages/GameDevelopmentPage';
 import { DevelopmentConfigPage } from '@/pages/DevelopmentConfigPage';
 import { HelpPage } from '@/pages/HelpPage';
 import { GamePlayPage } from '@/pages/GamePlayPage';
+import { AnimationTestPage } from '@/pages/AnimationTestPage';
 
 /**
  * 应用路由配置
@@ -41,6 +42,10 @@ export const routes: RouteObject[] = [
   {
     path: '/help',
     element: <HelpPage />,
+  },
+  {
+    path: '/animation-test',
+    element: <AnimationTestPage />,
   },
   {
     path: '*',

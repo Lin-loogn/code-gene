@@ -8,5 +8,6 @@ export { DevelopmentConfigPage } from './DevelopmentConfigPage';
 export { GameSelectePage } from './GameSelectePage';
 export { HelpPage } from './HelpPage';
 export { GamePlayPage } from './GamePlayPage';
+export { AnimationTestPage } from './AnimationTestPage';
 
 
