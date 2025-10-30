@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { ConfigQuestion } from './ConfigQuestion';
-import { ConfigStep } from './types';
+import { ConfigStep } from '@/types/config';
 
 interface ConfigPanelProps {
   currentStep: ConfigStep;

@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   ALL_ANIMATIONS, 
   IDLE_ANIMATIONS,
@@ -28,7 +29,7 @@ import {
 } from '@/components/mascot/animations';
 
 // 使用 Vite 的 import.meta.glob 预加载所有动画图片
-const mascotImages = import.meta.glob('../assets/mascot/**/*.png', { eager: true, import: 'default' }) as Record<string, string>;
+const mascotImages = import.meta.glob('/src/assets/mascot/**/*.png', { eager: true, import: 'default' }) as Record<string, string>;
 
 // 动画分类
 const ANIMATION_CATEGORIES = {
@@ -54,7 +55,12 @@ const ANIMATION_CATEGORIES = {
 };
 
 export const AnimationTestPage: React.FC = () => {
-  const [currentAnimationKey, setCurrentAnimationKey] = useState('idle');
+  const navigate = useNavigate();
+  
+  // 获取第一个待机动画作为初始值
+  const firstIdleKey = Object.keys(IDLE_ANIMATIONS)[0] || 'idle';
+  
+  const [currentAnimationKey, setCurrentAnimationKey] = useState<string>(firstIdleKey);
   const [currentFrame, setCurrentFrame] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Record<string, Record<number, string>>>({});
   const [isPlaying, setIsPlaying] = useState(true);
@@ -108,7 +114,7 @@ export const AnimationTestPage: React.FC = () => {
     }
   }, [loadedImages, preloadAnimation]);
 
-  // 初始化：预加载常用动画
+  // 初始化：预加载所有动画
   useEffect(() => {
     Object.keys(ALL_ANIMATIONS).forEach(key => {
       preloadAnimation(key);
@@ -186,18 +192,47 @@ export const AnimationTestPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* 标题 */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">🎭 吉祥物动画测试</h1>
-          <p className="text-gray-600">点击按钮测试不同的动画效果</p>
+    <div className="h-screen overflow-hidden bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex flex-col">
+      {/* 顶部固定区域 */}
+      <div className="flex-shrink-0 px-8 pt-6 pb-3">
+        <div className="max-w-7xl mx-auto">
+          {/* 标题和返回按钮 */}
+          <div className="relative text-center mb-3">
+            <h1 className="text-3xl font-bold text-gray-800 mb-1">🎭 吉祥物动画测试</h1>
+            <p className="text-sm text-gray-600">点击按钮测试不同的动画效果</p>
+            
+            {/* 返回按钮 - 右上角绝对定位 */}
+            <button
+              onClick={() => navigate(-1)}
+              className="absolute top-0 right-0 flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-xl shadow-md transition-all hover:shadow-lg"
+            >
+              <svg 
+                className="w-5 h-5" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  strokeWidth={2} 
+                  d="M6 18L18 6M6 6l12 12" 
+                />
+              </svg>
+              <span className="font-medium">返回</span>
+            </button>
+          </div>
         </div>
+      </div>
+
+      {/* 可滚动内容区域 */}
+      <div className="flex-1 overflow-y-auto px-8 pb-6">
+        <div className="max-w-7xl mx-auto">
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* 左侧：吉祥物预览 */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-3xl shadow-xl p-6 sticky top-8">
+            <div className="bg-white rounded-3xl shadow-xl p-6 lg:sticky lg:top-0">
               <h2 className="text-xl font-bold text-gray-800 mb-4">预览区</h2>
               
               {/* 吉祥物显示 */}
@@ -208,8 +243,11 @@ export const AnimationTestPage: React.FC = () => {
               {/* 动画信息 */}
               <div className="bg-gray-50 rounded-xl p-4 mb-4">
                 <p className="text-sm text-gray-600 mb-1">当前动画</p>
-                <p className="font-bold text-lg text-gray-800 mb-2">
+                <p className="font-bold text-lg text-gray-800">
                   {currentAnimation?.displayName || '未选择'}
+                </p>
+                <p className="text-xs text-gray-500 font-mono mb-2">
+                  {currentAnimationKey || ''}
                 </p>
                 <p className="text-xs text-gray-500 mb-2">{animationInfo}</p>
                 <div className="flex items-center justify-between text-sm">
@@ -270,45 +308,50 @@ export const AnimationTestPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* 动画按钮网格 */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[600px] overflow-y-auto pr-2">
-                {getCurrentCategoryAnimations().map(([key, animation]) => {
-                  const isActive = currentAnimationKey === key;
-                  const loadedCount = loadedImages[key] ? Object.keys(loadedImages[key]).length : 0;
-                  const totalFrames = animation.frames.length;
-                  const isLoaded = loadedCount === totalFrames;
-                  
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => changeAnimation(key)}
-                      className={`relative p-4 rounded-xl border-2 transition-all ${
-                        isActive
-                          ? 'border-blue-500 bg-blue-50 shadow-lg scale-105'
-                          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="text-left">
-                        <p className="font-medium text-gray-800 mb-1 text-sm">
-                          {animation.displayName}
-                        </p>
-                        <div className="flex items-center justify-between text-xs text-gray-500">
-                          <span>{totalFrames} 帧</span>
-                          <span className={`px-2 py-0.5 rounded-full ${
-                            isLoaded 
-                              ? 'bg-green-100 text-green-700' 
-                              : 'bg-yellow-100 text-yellow-700'
-                          }`}>
-                            {isLoaded ? '✓' : '...'}
-                          </span>
+              {/* 动画按钮网格 - 添加内外边距和边框 */}
+              <div className="border-2 border-gray-200 rounded-xl p-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[320px] overflow-y-auto pr-2">
+                  {getCurrentCategoryAnimations().map(([key, animation]) => {
+                    const isActive = currentAnimationKey === key;
+                    const loadedCount = loadedImages[key] ? Object.keys(loadedImages[key]).length : 0;
+                    const totalFrames = animation.frames.length;
+                    const isLoaded = loadedCount === totalFrames;
+                    
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => changeAnimation(key)}
+                        className={`relative p-4 rounded-xl border-2 transition-all ${
+                          isActive
+                            ? 'border-blue-500 bg-blue-50 shadow-lg scale-105'
+                            : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                        }`}
+                      >
+                        <div className="text-left">
+                          <p className="font-medium text-gray-800 mb-1 text-sm">
+                            {animation.displayName}
+                          </p>
+                          <p className="text-xs text-gray-400 font-mono mb-2 truncate">
+                            {key}
+                          </p>
+                          <div className="flex items-center justify-between text-xs text-gray-500">
+                            <span>{totalFrames} 帧</span>
+                            <span className={`px-2 py-0.5 rounded-full ${
+                              isLoaded 
+                                ? 'bg-green-100 text-green-700' 
+                                : 'bg-yellow-100 text-yellow-700'
+                            }`}>
+                              {isLoaded ? '✓' : '...'}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      {isActive && (
-                        <div className="absolute top-2 right-2 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                      )}
-                    </button>
-                  );
-                })}
+                        {isActive && (
+                          <div className="absolute top-2 right-2 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* 统计信息 */}
@@ -336,6 +379,7 @@ export const AnimationTestPage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

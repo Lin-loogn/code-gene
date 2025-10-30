@@ -6,10 +6,13 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FloatingBubbles, 
-  PageTitle,
+  PageTitle, 
+  AnimatedMascot, 
+
   OptionsList,
   OptionCardData
 } from '@/components/home';
+import qieImage from '@/assets/images/vpet.png';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -68,11 +71,20 @@ export const HomePage: React.FC = () => {
         subtitle="嘿，小小创作者～今天想玩点什么？" 
       />
 
-      {/* 主内容区域 - 居中单栏布局 */}
+      {/* 主内容区域 */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-16 pb-8 lg:pb-16 relative z-10">
-        <div className="w-full max-w-4xl">
-          {/* 选项列表 */}
-          <OptionsList options={options} />
+        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 xl:gap-20 max-w-7xl w-full">
+          {/* 左侧 - 吉祥物 */}
+          <div className="flex-shrink-0">
+            <AnimatedMascot imageSrc={qieImage} />
+          </div>
+
+          {/* 右侧 - 对话气泡和选项 */}
+          <div className="flex-1 w-full max-w-2xl lg:max-w-3xl">
+
+            {/* 选项列表 */}
+            <OptionsList options={options} />
+          </div>
         </div>
       </div>
     </div>

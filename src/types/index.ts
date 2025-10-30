@@ -97,10 +97,20 @@ export interface TabConfig {
   disabled?: boolean; // 是否禁用（用于未实现的功能）
 }
 
+// ==================== 开发配置相关类型 ====================
+
+/** 开发配置接口 */
+export interface DevelopmentConfig {
+  gameType: import('./api').GameType;
+  gameStyle: import('./api').GameStyle;
+  gameOrientation: import('./api').GameOrientation;
+  gameControl: import('./api').GameControl;
+}
+
 // ==================== 游戏库相关类型 ====================
 
-/** 游戏类型 */
-export type GameType = 'my' | 'system'; // 我的游戏 | 系统游戏
+/** 游戏库类型 */
+export type GameLibraryType = 'my' | 'system'; // 我的游戏 | 系统游戏
 
 /** 游戏库游戏信息 */
 export interface GameLibraryItem {
@@ -108,7 +118,7 @@ export interface GameLibraryItem {
   name: string;
   thumbnail: string; // 简略图URL或颜色
   description?: string;
-  type: GameType;
+  type: GameLibraryType;
   createdAt: number;
   updatedAt: number;
 }
@@ -172,7 +182,31 @@ export interface GamePlayControls {
   fullscreen: boolean;
 }
 
+// ==================== 配置相关类型 ====================
+
+/** 配置步骤类型 */
+export type ConfigStep = 'initial' | 'gameOrientation' | 'gameType' | 'gameStyle' | 'gameControl' | 'recentGames';
+
+/** 配置选项类型 */
+export interface ConfigOption {
+  id: string;
+  name: string;
+  emoji: string;
+  description?: string;
+  lastEdit?: string;
+}
+
+/** 配置问题类型 */
+export interface ConfigQuestion {
+  title: string;
+  options: ConfigOption[];
+}
+
 // ==================== 导出所有 API 类型 ====================
 
 export * from './api';
+
+// ==================== 导出配置相关类型 ====================
+
+export * from './config';
 

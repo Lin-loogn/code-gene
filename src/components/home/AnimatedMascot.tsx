@@ -13,7 +13,7 @@ interface AnimatedMascotProps {
 export const AnimatedMascot: React.FC<AnimatedMascotProps> = ({ 
   imageSrc, 
   altText = '可爱的小助手',
-  caption = '小企鹅'
+  caption = 'lolis'
 }) => {
   return (
     <div className="flex-shrink-0 relative">

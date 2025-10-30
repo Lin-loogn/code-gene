@@ -19,7 +19,7 @@ export const GameDisplay16x9: React.FC<GameDisplay16x9Props> = ({
   backgroundImage
 }) => {
   const gameContainerRef = useRef<HTMLDivElement>(null);
-  const [gameContainerSize, setGameContainerSize] = useState({ width: 0, height: 0 });
+  const [, setGameContainerSize] = useState({ width: 0, height: 0 });
   
   // 计算游戏游玩部分容器的实际尺寸
   useEffect(() => {
@@ -46,8 +46,10 @@ export const GameDisplay16x9: React.FC<GameDisplay16x9Props> = ({
   }, []);
   
   // 计算缩放比例（让1280x720的游戏占满容器）
-  const scale = gameContainerSize.width > 0 && gameContainerSize.height > 0 
-    ? Math.min(gameContainerSize.width / 1280, gameContainerSize.height / 720)
+  const gameContainerWidth = containerSize.width - 32;
+  const gameContainerHeight = (containerSize.width - 32) * 9 / 16;
+  const scale = gameContainerWidth > 0 && gameContainerHeight > 0 
+    ? Math.min(gameContainerWidth / 1280, gameContainerHeight / 720)
     : 1;
   
   return (
@@ -69,10 +71,10 @@ export const GameDisplay16x9: React.FC<GameDisplay16x9Props> = ({
           ref={gameContainerRef}
           className="relative bg-gradient-to-br from-blue-400 via-cyan-400 to-sky-300 shadow-2xl overflow-hidden"
           style={{
-            width: `${Math.min((containerSize.height - 32) * 16 / 9, containerSize.width - 32)}px`,
-            height: `${containerSize.height - 32}px`,
+            width: `${containerSize.width - 32}px`,
+            height: `${(containerSize.width - 32) * 9 / 16}px`,
             maxWidth: '100%',
-            maxHeight: '100%'
+            maxHeight: `${containerSize.height - 32}px`
           }}
         >
           {/* 背景装饰 - 轻柔的云朵和光晕 */}

@@ -1,15 +1,20 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useUIStore } from '@/store/useUIStore';
-import { GameWebView } from './GameWebView';
+import { GameWebView, GameWebViewRef } from './GameWebView';
 import animeSkyBackground from '../../assets/images/bg01.jpeg';
 
 interface GameDisplayProps {
   showHeader?: boolean;
 }
 
-export const GameDisplay: React.FC<GameDisplayProps> = () => {
+export interface GameDisplayRef {
+  reloadGame: () => void;
+}
+
+export const GameDisplay = forwardRef<GameDisplayRef, GameDisplayProps>((props, ref) => {
   const { gameAspectRatio } = useUIStore();
   const containerRef = useRef<HTMLDivElement>(null);
+  const gameWebViewRef = useRef<GameWebViewRef>(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   
   // 计算容器尺寸
@@ -56,6 +61,13 @@ export const GameDisplay: React.FC<GameDisplayProps> = () => {
   
   const gameSize = getGameSize();
   
+  // 暴露重新加载游戏方法给父组件
+  useImperativeHandle(ref, () => ({
+    reloadGame: () => {
+      gameWebViewRef.current?.reload();
+    }
+  }));
+  
   return (
     <div className="relative w-full h-full flex flex-col">
       {/* 游戏内容区 */}
@@ -74,6 +86,7 @@ export const GameDisplay: React.FC<GameDisplayProps> = () => {
         
         {/* 游戏显示区域 - 使用WebView组件 */}
         <GameWebView
+          ref={gameWebViewRef}
           width={gameSize.width}
           height={gameSize.height}
           title="Game Display"
@@ -82,5 +95,5 @@ export const GameDisplay: React.FC<GameDisplayProps> = () => {
       </div>
     </div>
   );
-};
+});
 

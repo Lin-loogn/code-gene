@@ -1,0 +1,218 @@
+/**
+ * 全局吉祥物组件
+ * 单一职责：在应用层级渲染唯一的吉祥物，实现跨页面连续性
+ */
+import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
+import { EnhancedMascot } from './EnhancedMascot';
+import { useMascotStore } from '@/store/useMascotStore';
+import type { Scene } from './types';
+
+// 路由路径到场景的映射
+const ROUTE_TO_SCENE: Record<string, Scene> = {
+  '/': 'home',
+  '/select': 'select',
+  '/config': 'config',
+  '/development': 'development',
+  '/play': 'play',
+};
+
+// 各场景的默认位置（考虑吉祥物大小 256x256）
+const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
+  home: { 
+    x: typeof window !== 'undefined' ? window.innerWidth - 400 : 800, 
+    y: typeof window !== 'undefined' ? window.innerHeight - 400 : 400 
+  },
+  select: { 
+    // 左侧区域的正中心
+    x: typeof window !== 'undefined' ? (window.innerWidth / 3) / 2 - 128 : 100,
+    y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 300
+  },
+  config: { 
+    // 与 select 相同的正中心位置
+    x: typeof window !== 'undefined' ? (window.innerWidth / 3) / 2 - 128 : 100,
+    y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 300
+  },
+  development: { 
+    x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500,
+    y: typeof window !== 'undefined' ? window.innerHeight / 2 : 400
+  },
+  play: { 
+    // 左侧 300px 区域的中心
+    x: typeof window !== 'undefined' ? (300 / 2) - 128 : 0,
+    // 内容区域的中心，整个页面高度
+    y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 0
+  },
+};
+
+export const GlobalMascot: React.FC = () => {
+  const location = useLocation();
+  const { globalPosition, setGlobalPosition, transitionToScene, currentScene } = useMascotStore();
+  
+  // 游戏开发页面的特殊状态
+  const [focusedPanel, setFocusedPanel] = useState<'chat' | 'game'>('chat');
+  const [isDragging, setIsDragging] = useState(false);
+  const lastFocusedPanelRef = useRef<'chat' | 'game'>('chat');
+  const isInitializedRef = useRef<boolean>(false);
+  
+  // 根据路由确定当前场景
+  const scene = useMemo((): Scene => {
+    // 匹配路由路径
+    for (const [path, sceneValue] of Object.entries(ROUTE_TO_SCENE)) {
+      if (location.pathname === path) {
+        return sceneValue;
+      }
+      // 处理动态路由（如 /play/:gameId）
+      if (path.includes(':') && location.pathname.startsWith(path.split(':')[0])) {
+        return sceneValue;
+      }
+    }
+    // 特殊处理：游戏开发页面
+    if (location.pathname.startsWith('/development')) {
+      return 'development';
+    }
+    // 特殊处理：游戏游玩页面
+    if (location.pathname.startsWith('/play')) {
+      return 'play';
+    }
+    return 'home';
+  }, [location.pathname]);
+  
+  // 计算游戏开发页面的各面板中心位置
+  const calculateDevelopmentPanelCenter = useCallback((panel: 'chat' | 'game') => {
+    if (typeof window === 'undefined') return { x: 0, y: 0 };
+    
+    const headerHeight = 64;
+    const padding = 32;
+    const contentHeight = window.innerHeight - headerHeight - padding * 2;
+    const centerY = headerHeight + padding + (contentHeight / 2) - 128;
+    
+    if (panel === 'chat') {
+      const chatWidth = 440;
+      const centerX = padding + (chatWidth / 2) - 128;
+      return { x: centerX, y: centerY };
+    } else {
+      const chatWidth = 440;
+      const gap = 32;
+      const gameWidth = window.innerWidth - padding * 2 - chatWidth - gap;
+      const centerX = padding + chatWidth + gap + (gameWidth / 2) - 128;
+      return { x: centerX, y: centerY };
+    }
+  }, []);
+  
+  // 判断吉祥物在哪一侧
+  const getMascotSide = useCallback(() => {
+    if (typeof window === 'undefined') return 'game';
+    const chatWidth = 440;
+    const padding = 32;
+    const chatRightEdge = padding + chatWidth;
+    return globalPosition.x < chatRightEdge ? 'chat' : 'game';
+  }, [globalPosition.x]);
+  
+  // 游戏开发页面的面板聚焦处理
+  useEffect(() => {
+    if (scene !== 'development') return;
+    
+    const handlePanelFocus = (event: CustomEvent<{ panel: 'chat' | 'game' }>) => {
+      const panel = event.detail.panel;
+      
+      if (!isDragging) {
+        lastFocusedPanelRef.current = panel;
+        const currentSide = getMascotSide();
+        let targetPanel: 'chat' | 'game' | null = null;
+        
+        if (panel === 'chat' && currentSide === 'chat') {
+          targetPanel = 'game';
+        } else if (panel === 'game' && currentSide === 'game') {
+          targetPanel = 'chat';
+        }
+        
+        if (targetPanel) {
+          const newPos = calculateDevelopmentPanelCenter(targetPanel);
+          setGlobalPosition(newPos);
+          
+          // 触发聚焦位移动画
+          import('@/utils/mascotAnimationTriggers').then(({ triggerFocusMove }) => {
+            triggerFocusMove();
+          });
+        }
+      }
+      
+      setFocusedPanel(panel);
+    };
+    
+    window.addEventListener('dev-panel-focus' as any, handlePanelFocus);
+    return () => {
+      window.removeEventListener('dev-panel-focus' as any, handlePanelFocus);
+    };
+  }, [scene, isDragging, getMascotSide, calculateDevelopmentPanelCenter, setGlobalPosition]);
+  
+  // 页面切换时触发位置过渡和快速位移动画
+  useEffect(() => {
+    if (scene !== currentScene) {
+      let targetPosition = SCENE_POSITIONS[scene];
+      
+      // 游戏开发页面特殊处理：初始位置在游戏面板中心
+      if (scene === 'development') {
+        targetPosition = calculateDevelopmentPanelCenter('game');
+        setFocusedPanel('chat');
+        lastFocusedPanelRef.current = 'chat';
+      }
+      
+      transitionToScene(scene, targetPosition);
+      
+      // 触发快速位移动画（页面切换）
+      if (isInitializedRef.current) {
+        import('@/utils/mascotAnimationTriggers').then(({ triggerQuickMove }) => {
+          triggerQuickMove();
+        });
+      }
+    }
+  }, [scene, currentScene, transitionToScene, calculateDevelopmentPanelCenter]);
+  
+  // 处理位置变化（拖动）
+  const handlePositionChange = (newPosition: { x: number; y: number }) => {
+    setGlobalPosition(newPosition);
+  };
+  
+  // 处理拖动开始
+  const handleDragStart = useCallback(() => {
+    setIsDragging(true);
+    if (scene === 'development') {
+      window.dispatchEvent(new CustomEvent('mascot-drag-start'));
+    }
+  }, [scene]);
+  
+  // 处理拖动结束
+  const handleDragEnd = useCallback(() => {
+    setIsDragging(false);
+    if (scene === 'development') {
+      setFocusedPanel(lastFocusedPanelRef.current);
+      window.dispatchEvent(new CustomEvent('mascot-drag-end', {
+        detail: { focusedPanel: lastFocusedPanelRef.current }
+      }));
+    }
+  }, [scene]);
+  
+  // 初始化标记
+  useEffect(() => {
+    isInitializedRef.current = true;
+  }, []);
+  
+  // 只在非首页和非动画测试页面显示吉祥物
+  if (location.pathname === '/' || location.pathname === '/animation-test') {
+    return null;
+  }
+  
+  return (
+    <EnhancedMascot
+      scene={scene}
+      initialPosition={globalPosition}
+      onPositionChange={handlePositionChange}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      className="fixed z-[9999]"
+    />
+  );
+};
+

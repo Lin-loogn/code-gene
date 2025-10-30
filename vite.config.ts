@@ -4,7 +4,9 @@ import path from 'path'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -21,6 +23,18 @@ export default defineConfig({
   server: {
     port: 13333,
     open: false, // Electron 模式下不自动打开浏览器
+  },
+  optimizeDeps: {
+    // 强制在 dev 启动时预打包这些大依赖，减少首次加载抖动
+    include: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      'zustand',
+      'axios',
+      'phaser',
+      'lucide-react',
+    ],
   },
   build: {
     outDir: 'dist',

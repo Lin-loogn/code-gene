@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GameDisplay } from './GameDisplay.tsx';
+import { GameDisplay, GameDisplayRef } from './GameDisplay.tsx';
 import { GameAssets } from './GameAssets.tsx';
 import { useUIStore } from '@/store/useUIStore';
 import { TABS } from '@/utils/constants';
@@ -8,22 +8,31 @@ import { cn } from '@/utils/helpers';
 import * as Icons from 'lucide-react';
 import { RotateCcw, Gamepad2 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
+import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 
 export const GamePanel: React.FC = () => {
   const navigate = useNavigate();
   const { activeTab, setActiveTab } = useUIStore();
   const { currentGame, setCurrentGame, addToHistory } = useGameStore();
+  const { forceSetState } = useMascotAnimationStore();
+  const gameDisplayRef = useRef<GameDisplayRef>(null);
   
   // 运行/重启游戏
   const handleRun = () => {
-    // 重启当前游戏或运行新游戏
+    console.log('[游戏重启] 点击运行/重启按钮');
+    
+    // 1. 重新加载游戏iframe
+    gameDisplayRef.current?.reloadGame();
+    
+    // 2. 切换吉祥物状态，播放 touchBodyHappyTurn 动画
+    console.log('[游戏重启] 切换吉祥物到 gameRestart 状态');
+    forceSetState('gameRestart');
+    
+    // 3. 如果有当前游戏，重新加载；否则运行新游戏
     if (currentGame) {
-      // 重新加载当前游戏
-      // 重启游戏
-      // 这里可以添加重启游戏的逻辑
+      console.log('[游戏重启] 重新加载当前游戏:', currentGame.name);
     } else {
-      // 运行新游戏
-      // 这里可以添加运行新游戏的逻辑
+      console.log('[游戏重启] 运行新游戏');
     }
   };
 
@@ -94,7 +103,7 @@ export const GamePanel: React.FC = () => {
         {/* 左侧：Tab切换按钮 */}
         <div className="flex items-center gap-2 relative z-10">
           {TABS.filter(tab => !tab.disabled).map((tab) => {
-            const Icon = Icons[tab.icon as keyof typeof Icons];
+            const Icon = Icons[tab.icon as keyof typeof Icons] as React.ComponentType<{ className?: string }>;
             const isActive = activeTab === tab.key;
             
             return (
@@ -141,7 +150,7 @@ export const GamePanel: React.FC = () => {
       
       {/* 内容展示区 */}
       <div className="flex-1 overflow-hidden relative z-10">
-        {activeTab === 'game' && <GameDisplay showHeader={false} />}
+        {activeTab === 'game' && <GameDisplay ref={gameDisplayRef} showHeader={false} />}
         {activeTab === 'assets' && <GameAssets />}
       </div>
     </div>

@@ -5,13 +5,13 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { GameLibrary } from '@/components/game-library';
-import { GameType, GameLibraryItem } from '@/types';
+import { GameLibraryType, GameLibraryItem } from '@/types';
 
 export const GameSelectePage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<GameType>('my');
+  const [activeTab, setActiveTab] = useState<GameLibraryType>('my');
   
   // 为每个标签页维护独立的滚动位置
-  const [scrollPositions, setScrollPositions] = useState<Record<GameType, number>>({
+  const [scrollPositions, setScrollPositions] = useState<Record<GameLibraryType, number>>({
     my: 0,
     system: 0
   });
@@ -235,7 +235,7 @@ export const GameSelectePage: React.FC = () => {
   }, [activeTab]);
 
   // 处理标签切换
-  const handleTabChange = (tab: GameType) => {
+  const handleTabChange = (tab: GameLibraryType) => {
     setActiveTab(tab);
   };
 
@@ -271,26 +271,37 @@ export const GameSelectePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-purple-50">
+    <div className="flex flex-col h-screen overflow-hidden bg-light">
       {/* 头部导航栏 */}
       <Header />
       
-      {/* 主内容区 - 添加左右留白和最大宽度限制 */}
-      <div className="flex-1 flex justify-center overflow-hidden px-8 py-8">
-        <div className="w-full max-w-6xl flex flex-col overflow-hidden">
-          {/* 游戏库展示 */}
-          <GameLibrary
-            games={filteredGames}
-            onPlay={handlePlay}
-            onEdit={handleEdit}
-            onShare={handleShare}
-            onDelete={handleDelete}
-            scrollTop={scrollPositions[activeTab]}
-            onScrollChange={handleScrollChange}
-            gameType={activeTab}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+      {/* 主内容区 */}
+      <div className="flex-1 flex overflow-hidden gap-6 p-6">
+        {/* 左侧吉祥物区域 - 占1/3宽度（全局吉祥物会显示在这里） */}
+        <div className="w-1/3 flex-shrink-0 relative flex items-center justify-center">
+          {/* 吉祥物由全局 GlobalMascot 渲染 */}
+        </div>
+        
+        {/* 分隔线 */}
+        <div className="w-0.5 bg-secondary/30 self-stretch"></div>
+        
+        {/* 右侧游戏库区域 - 占2/3宽度 */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* 游戏库展示 - 包含标签切换 */}
+          <div className="flex-1 overflow-hidden">
+            <GameLibrary
+              games={filteredGames}
+              onPlay={handlePlay}
+              onEdit={handleEdit}
+              onShare={handleShare}
+              onDelete={handleDelete}
+              scrollTop={scrollPositions[activeTab]}
+              onScrollChange={handleScrollChange}
+              gameType={activeTab}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+            />
+          </div>
         </div>
       </div>
     </div>
