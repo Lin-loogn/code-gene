@@ -6,9 +6,9 @@ import React, { useEffect } from 'react';
 import { MessageList } from './MessageList.tsx';
 import { MessageInput } from './MessageInput.tsx';
 import { useChatStore } from '@/store/useChatStore';
-import { useGameStore } from '@/store/useGameStore';
 import { useUIStore } from '@/store/useUIStore';
 import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
+import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { gameApi } from '@/services/api';
 import { WELCOME_MESSAGES } from '@/utils/constants';
 import { Smartphone, Monitor } from 'lucide-react';
@@ -17,15 +17,13 @@ export const ChatPanel: React.FC = () => {
   const { 
     messages, 
     isLoading, 
-    conversationId,
     addMessage, 
-    setLoading,
-    setConversationId 
+    setLoading
   } = useChatStore();
   
-  const { setCurrentGame, addToHistory, updateGameStatus } = useGameStore();
   const { gameAspectRatio, setGameAspectRatio } = useUIStore();
   const { config: developmentConfig } = useDevelopmentConfigStore();
+  const { forceSetState } = useMascotAnimationStore();
   
   // 初始化欢迎消息
   useEffect(() => {
@@ -66,35 +64,43 @@ export const ChatPanel: React.FC = () => {
       };
 
       // 调用API创建游戏
-      const response = await gameApi.createGame({
-        userMessage: content,
-        conversationId: conversationId || undefined,
-        gameConfig,
-      });
-      
-      if (response.success && response.data) {
-        const { game, conversationId: newConvId, assistantMessage } = response.data;
-        
-        // 更新会话ID
-        if (newConvId) {
-          setConversationId(newConvId);
+      await gameApi.streamChat(
+        Date.now(), // 使用时间戳作为sessionId
+        {
+          message: content,
+          orientation: gameConfig.gameOrientation === 'landscape' ? 'horizontal' : 'vertical',
+          gameContext: {
+            isTemplate: false,
+            gameConfig: {
+              gameType: gameConfig.gameType,
+              gameStyle: gameConfig.gameStyle,
+              gameControl: gameConfig.gameControl,
+            }
+          }
+        },
+        (event: string, data: any) => {
+          // 处理SSE事件
+          console.log('SSE Event:', event, data);
+          
+          // 根据不同的SSE事件切换吉祥物状态
+          if (event === 'progress' || event === 'thinking' || event === 'generating') {
+            // 对话中间过程：每次变化都播放 sayShining，然后循环播放 workStudyTwoLoopHappy
+            console.log('[聊天对话] 对话中间过程，切换到 dialogProgress 状态');
+            forceSetState('dialogProgress');
+          } else if (event === 'complete' || event === 'game_generated') {
+            // 游戏生成完成：播放一次 levelupHappy
+            console.log('[聊天对话] 游戏生成完成，切换到 gameGenerated 状态');
+            forceSetState('gameGenerated');
+          }
         }
-        
-        // 添加助手回复
-        addMessage({
-          role: 'assistant',
-          content: assistantMessage,
-        });
-        
-        // 设置当前游戏
-        setCurrentGame(game);
-        addToHistory(game);
-        
-        // 更新游戏状态为加载中
-        updateGameStatus('loading');
-      } else {
-        throw new Error(response.error || '创建游戏失败');
-      }
+      );
+      
+      // streamChat 是异步的，不返回数据，通过回调处理事件
+      // 这里暂时添加一个简单的回复
+      addMessage({
+        role: 'assistant',
+        content: '好的！我正在为你创建游戏，请稍等片刻～✨',
+      });
     } catch (error) {
       console.error('Send message error:', error);
       

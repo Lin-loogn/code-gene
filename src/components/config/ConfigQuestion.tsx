@@ -4,9 +4,9 @@
  */
 import React from 'react';
 import { ArrowLeft, Gamepad2, MousePointer2 } from 'lucide-react';
-import { ConfigOption, ConfigStep } from './types';
+import { ConfigOption, ConfigStep } from '@/types/config';
 import { ConfigOptionButton } from './ConfigOptionButton';
-import { getQuestionData } from './questionData';
+import { getQuestionData } from '@/utils/questionData';
 
 interface ConfigQuestionProps {
   currentStep: ConfigStep;

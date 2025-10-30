@@ -27,7 +27,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setCurrentGame: (game: GameConfig) => {
     set({
       currentGame: {
-        id: game.id,
         config: game,
         status: 'idle',
       },

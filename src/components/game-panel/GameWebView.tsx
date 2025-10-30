@@ -2,7 +2,7 @@
  * 游戏WebView组件
  * 单一职责：封装iframe元素，提供游戏显示功能
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { useGameStore } from '@/store/useGameStore';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
@@ -23,14 +23,18 @@ interface GameWebViewProps {
   serverUrl?: string;
 }
 
-export const GameWebView: React.FC<GameWebViewProps> = ({
+export interface GameWebViewRef {
+  reload: () => void;
+}
+
+export const GameWebView = forwardRef<GameWebViewRef, GameWebViewProps>(({
   width,
   height,
   showLoadingState = true,
   className = '',
   title = 'Game WebView',
   serverUrl
-}) => {
+}, ref) => {
   const { currentGame, updateGameStatus } = useGameStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,13 +42,13 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
 
   // 获取游戏URL
   const getGameUrl = () => {
-    // 如果有当前游戏，使用游戏的URL，否则使用配置的游戏服务器URL
-    if (currentGame?.config?.url) {
-      return currentGame.config.url;
-    }
     // 如果传入了serverUrl，使用传入的URL
     if (serverUrl) {
       return serverUrl;
+    }
+    // 如果有当前游戏，构建游戏URL
+    if (currentGame?.config?.id) {
+      return `${GAME_SERVER_CONFIG.BASE_URL}/game/${currentGame.config.id}`;
     }
     // 使用配置的游戏服务器URL
     return GAME_SERVER_CONFIG.BASE_URL;
@@ -88,7 +92,7 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
         }
       };
     }
-  }, [currentGame?.config?.id, currentGame?.config?.url]);
+  }, [currentGame?.config?.id]);
 
   // 重新加载游戏
   const handleReload = () => {
@@ -99,6 +103,11 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
       iframeRef.current.src = iframeRef.current.src; // 触发重新加载
     }
   };
+
+  // 暴露重新加载方法给父组件
+  useImperativeHandle(ref, () => ({
+    reload: handleReload
+  }));
 
   return (
     <div
@@ -111,6 +120,24 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
         height: `${height}px`
       }}
     >
+      {/* 透明覆盖层 - 让点击事件能够冒泡到父容器 */}
+      <div 
+        className="absolute inset-0 z-20 pointer-events-auto"
+        style={{ 
+          background: 'transparent',
+          cursor: 'pointer'
+        }}
+        onClick={(e) => {
+          // 阻止默认行为，但允许事件冒泡
+          e.stopPropagation();
+          // 手动触发父容器的点击事件
+          const parentContainer = e.currentTarget.closest('[data-panel-container]') as HTMLElement;
+          if (parentContainer) {
+            parentContainer.click();
+          }
+        }}
+      />
+      
       <iframe
         ref={iframeRef}
         className="w-full h-full border-0"
@@ -120,7 +147,8 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
         scrolling="no"
         style={{
-          overflow: 'hidden'
+          overflow: 'hidden',
+          pointerEvents: 'none' // 禁用iframe的鼠标事件
         }}
       />
 
@@ -160,4 +188,4 @@ export const GameWebView: React.FC<GameWebViewProps> = ({
       )}
     </div>
   );
-};
+});

@@ -3,7 +3,8 @@
  * 单一职责：展示吉祥物和对话气泡
  */
 import React, { useState, useEffect } from 'react';
-import qieImage from '@/assets/images/qie.jpg';
+// 使用新的吉祥物图片路径
+const mascotImage = '/src/assets/images/vup/Default/Happy/1/循环A_000_125.png';
 
 interface MascotPanelProps {
   message?: string;
@@ -58,9 +59,25 @@ export const MascotPanel: React.FC<MascotPanelProps> = ({
   }, [message, onMessageChange]);
 
   return (
-    <div className="flex flex-col items-center justify-center p-6 h-full">
-      {/* 对话气泡 */}
-      <div className="relative mb-6 w-full max-w-xs">
+    <div className="relative h-full w-full">
+      {/* 吉祥物图片 - 绝对定位在中心 */}
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="w-[300px] h-[300px] rounded-3xl overflow-hidden">
+          <img 
+            src={mascotImage} 
+            alt="吉祥物" 
+            className="w-full h-full object-contain"
+            draggable={false}
+            onError={(e) => {
+              console.warn('吉祥物图片加载失败，使用默认图片');
+              e.currentTarget.src = '/src/assets/images/vpet.png';
+            }}
+          />
+        </div>
+      </div>
+
+      {/* 对话气泡 - 绝对定位在吉祥物上方，紧贴 */}
+      <div className="absolute left-1/2 transform -translate-x-1/2 w-full max-w-xs z-10" style={{ bottom: 'calc(50% + 150px + 20px)' }}>
         <div className="bg-white rounded-2xl p-4 shadow-lg border-2 border-cyan-400 min-h-[80px] flex items-center justify-center">
           <div className="text-center">
             {isTyping ? (
@@ -80,19 +97,7 @@ export const MascotPanel: React.FC<MascotPanelProps> = ({
         <div className="absolute -bottom-2 left-8 w-4 h-4 bg-white border-r-2 border-b-2 border-cyan-400 transform rotate-45"></div>
       </div>
 
-      {/* 吉祥物图片 */}
-      <div className="flex-shrink-0">
-        <div className="w-60 h-60 rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-cyan-100 to-blue-100">
-          <img 
-            src={qieImage} 
-            alt="吉祥物" 
-            className="w-full h-full object-cover"
-            draggable={false}
-          />
-        </div>
-      </div>
-
-      {/* 装饰元素 */}
+      {/* 装饰元素 - 固定位置 */}
       <div className="absolute top-4 right-4 w-8 h-8 bg-yellow-300 rounded-full animate-bounce opacity-70"></div>
       <div className="absolute top-8 right-8 w-4 h-4 bg-pink-300 rounded-full animate-pulse opacity-60"></div>
       <div className="absolute bottom-20 left-4 w-6 h-6 bg-green-300 rounded-full animate-bounce delay-1000 opacity-50"></div>

@@ -5,6 +5,7 @@
 import React, { useState, useRef, KeyboardEvent } from 'react';
 import { Send } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 
 interface MessageInputProps {
   onSend: (message: string) => void;
@@ -19,13 +20,20 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 }) => {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { forceSetState } = useMascotAnimationStore();
   
   // 处理发送
   const handleSend = () => {
     const trimmedInput = input.trim();
     if (trimmedInput && !disabled) {
+      console.log('[聊天输入] 发送消息，切换到 userSent 状态');
+      // 1. 发送消息
       onSend(trimmedInput);
       setInput('');
+      
+      // 2. 切换吉祥物状态：发送后思考
+      forceSetState('userSent');
+      
       // 固定高度输入框无需重置高度
     }
   };
@@ -44,6 +52,18 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     // 固定高度，内容溢出内部滚动（隐藏滚动条）
   };
   
+  // 处理焦点事件
+  const handleFocus = () => {
+    console.log('[聊天输入] 聚焦输入框，切换到 userTyping 状态');
+    forceSetState('userTyping');
+  };
+  
+  // 处理失焦事件
+  const handleBlur = () => {
+    console.log('[聊天输入] 失焦输入框，切换到 default 状态');
+    forceSetState('default');
+  };
+  
   return (
     <div className="flex-shrink-0 p-3 border-t-4 border-sky-200 bg-gradient-to-b from-white to-sky-50/40">
       <div className="relative">
@@ -52,6 +72,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           value={input}
           onChange={handleInput}
           onKeyDown={handleKeyDown}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           placeholder={placeholder}
           disabled={disabled}
           rows={1}

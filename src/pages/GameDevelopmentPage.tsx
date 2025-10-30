@@ -2,7 +2,7 @@
  * 游戏开发页面
  * 单一职责：游戏开发主页面，整合聊天和游戏面板
  */
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { ChatPanel } from '@/components/chat';
 import { GamePanel } from '@/components/game-panel';
@@ -11,6 +11,36 @@ import { useUIStore } from '@/store/useUIStore';
 
 export const GameDevelopmentPage: React.FC = () => {
   const { gameAspectRatio } = useUIStore();
+  const [focusedPanel, setFocusedPanel] = useState<'chat' | 'game' | null>('chat');
+  
+  // 监听吉祥物拖动事件
+  useEffect(() => {
+    const handleDragStart = () => {
+      setFocusedPanel(null);
+    };
+    
+    const handleDragEnd = (event: CustomEvent<{ focusedPanel: 'chat' | 'game' }>) => {
+      setFocusedPanel(event.detail.focusedPanel);
+    };
+    
+    window.addEventListener('mascot-drag-start' as any, handleDragStart);
+    window.addEventListener('mascot-drag-end' as any, handleDragEnd);
+    
+    return () => {
+      window.removeEventListener('mascot-drag-start' as any, handleDragStart);
+      window.removeEventListener('mascot-drag-end' as any, handleDragEnd);
+    };
+  }, []);
+  
+  // 处理面板聚焦
+  const handlePanelFocus = (panel: 'chat' | 'game') => {
+    console.log('Focusing panel:', panel);
+    setFocusedPanel(panel);
+    // 通知全局吉祥物
+    window.dispatchEvent(new CustomEvent('dev-panel-focus', { 
+      detail: { panel } 
+    }));
+  };
   
   return (
     <div className="relative flex flex-col h-screen overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-orange-50">
@@ -35,12 +65,33 @@ export const GameDevelopmentPage: React.FC = () => {
         /* 16:9 横屏布局 - 左右分布 */
         <div className="flex-1 flex overflow-hidden gap-8 p-8 relative z-10">
           {/* 左侧聊天面板 - 固定宽度 */}
-          <div className="w-[440px] flex-shrink-0">
+          <div 
+            className={`w-[440px] flex-shrink-0 relative transition-all duration-300 ${
+              focusedPanel === 'chat' 
+                ? 'opacity-100' 
+                : 'opacity-50 blur-[1px]'
+            }`}
+            onClick={() => {
+              handlePanelFocus('chat');
+            }}
+            style={{ cursor: 'pointer' }}
+          >
             <ChatPanel />
           </div>
           
           {/* 右侧游戏面板 - 自适应宽度 */}
-          <div className="flex-1 overflow-hidden">
+          <div 
+            className={`flex-1 overflow-hidden relative transition-all duration-300 ${
+              focusedPanel === 'game' 
+                ? 'opacity-100' 
+                : 'opacity-50 blur-[1px]'
+            }`}
+            data-panel-container="game"
+            onClick={() => {
+              handlePanelFocus('game');
+            }}
+            style={{ cursor: 'pointer' }}
+          >
             <GamePanel />
           </div>
         </div>
@@ -48,6 +99,8 @@ export const GameDevelopmentPage: React.FC = () => {
         /* 9:16 竖屏布局 - 专用布局 */
         <GameDevelopmentLayout9x16 />
       )}
+      
+      {/* 可拖动吉祥物 - 由全局 GlobalMascot 渲染 */}
     </div>
   );
 };

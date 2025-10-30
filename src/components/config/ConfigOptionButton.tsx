@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ConfigOption } from './types';
+import { ConfigOption } from '@/types/config';
 
 interface ConfigOptionButtonProps {
   option: ConfigOption;

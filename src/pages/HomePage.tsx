@@ -12,7 +12,7 @@ import {
   OptionsList,
   OptionCardData
 } from '@/components/home';
-import qieImage from '@/assets/images/qie.jpg';
+import qieImage from '@/assets/images/vpet.png';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();

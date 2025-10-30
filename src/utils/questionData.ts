@@ -2,7 +2,7 @@
  * 配置问题数据
  * 单一职责：提供配置流程中的问题和选项数据
  */
-import { ConfigQuestion, ConfigStep } from './types';
+import { ConfigQuestion, ConfigStep } from '@/types/config';
 
 // 游戏类型选项
 const gameTypes = [

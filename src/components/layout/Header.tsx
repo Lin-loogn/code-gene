@@ -64,8 +64,22 @@ export const Header: React.FC = () => {
           />
         </nav>
         
-        {/* 右侧占位 - 保持平衡 */}
-        <div className="w-64"></div>
+        {/* 右侧：开发工具 */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => handleNavigation('/animation-test')}
+            className={`
+              px-4 py-2 rounded-full font-medium text-sm
+              transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 border-2
+              ${isActive('/animation-test')
+                ? 'bg-purple-500 text-white border-purple-500' 
+                : 'bg-white/90 hover:bg-white text-purple-600 border-white/50'
+              }
+            `}
+          >
+            🎭 动画测试
+          </button>
+        </div>
       </div>
     </header>
   );

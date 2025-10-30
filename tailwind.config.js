@@ -52,6 +52,7 @@ export default {
       },
       fontFamily: {
         kids: ['Comic Sans MS', 'Bubblegum Sans', 'cursive', 'sans-serif'],
+        rounded: ['Nunito', 'Comfortaa', 'Quicksand', 'Poppins', 'system-ui', 'sans-serif'],
         sans: ['system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {

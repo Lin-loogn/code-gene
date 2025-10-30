@@ -4,16 +4,14 @@
  */
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
-import { FixedMascotPanel } from '@/components/mascot';
 import { GameLibrary } from '@/components/game-library';
-import { GameType, GameLibraryItem } from '@/types';
+import { GameLibraryType, GameLibraryItem } from '@/types';
 
 export const GameSelectePage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<GameType>('my');
-  const [mascotMessage, setMascotMessage] = useState('');
+  const [activeTab, setActiveTab] = useState<GameLibraryType>('my');
   
   // 为每个标签页维护独立的滚动位置
-  const [scrollPositions, setScrollPositions] = useState<Record<GameType, number>>({
+  const [scrollPositions, setScrollPositions] = useState<Record<GameLibraryType, number>>({
     my: 0,
     system: 0
   });
@@ -237,33 +235,29 @@ export const GameSelectePage: React.FC = () => {
   }, [activeTab]);
 
   // 处理标签切换
-  const handleTabChange = (tab: GameType) => {
+  const handleTabChange = (tab: GameLibraryType) => {
     setActiveTab(tab);
-    const message = tab === 'my' 
-      ? '这些是你自己创建的游戏哦！可以随时编辑和分享～' 
-      : '系统游戏有很多有趣的模板，你可以参考学习呢！';
-    setMascotMessage(message);
   };
 
   // 处理游戏操作
   const handlePlay = (game: GameLibraryItem) => {
-    setMascotMessage(`准备开始玩"${game.name}"啦！🎮 加油哦～`);
+    console.log('Play:', game.name);
     // TODO: 实现游戏启动逻辑
   };
 
   const handleEdit = (game: GameLibraryItem) => {
-    setMascotMessage(`开始编辑"${game.name}"！让我来帮你一起改进这个游戏吧～`);
+    console.log('Edit:', game.name);
     // TODO: 实现游戏编辑逻辑
     window.location.href = '/development';
   };
 
   const handleShare = (game: GameLibraryItem) => {
-    setMascotMessage(`"${game.name}"分享成功！朋友们一定会喜欢的～`);
+    console.log('Share:', game.name);
     // TODO: 实现游戏分享逻辑
   };
 
   const handleDelete = (game: GameLibraryItem) => {
-    setMascotMessage(`确定要删除"${game.name}"吗？这个操作不能撤销哦！⚠️`);
+    console.log('Delete:', game.name);
     // TODO: 实现游戏删除逻辑
   };
 
@@ -283,12 +277,9 @@ export const GameSelectePage: React.FC = () => {
       
       {/* 主内容区 */}
       <div className="flex-1 flex overflow-hidden gap-6 p-6">
-        {/* 左侧吉祥物区域 - 占1/3宽度 */}
-        <div className="w-1/3 flex-shrink-0">
-          <FixedMascotPanel 
-            message={mascotMessage}
-            onMessageChange={setMascotMessage}
-          />
+        {/* 左侧吉祥物区域 - 占1/3宽度（全局吉祥物会显示在这里） */}
+        <div className="w-1/3 flex-shrink-0 relative flex items-center justify-center">
+          {/* 吉祥物由全局 GlobalMascot 渲染 */}
         </div>
         
         {/* 分隔线 */}
