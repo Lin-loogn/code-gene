@@ -7,12 +7,9 @@ import { useNavigate } from 'react-router-dom';
 import { 
   FloatingBubbles, 
   PageTitle, 
-  AnimatedMascot, 
-
   OptionsList,
   OptionCardData
 } from '@/components/home';
-import qieImage from '@/assets/images/vpet.png';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -65,26 +62,20 @@ export const HomePage: React.FC = () => {
         <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-gradient-to-br from-cyan-200 to-blue-200 rounded-full blur-3xl animate-pulse delay-2000"></div>
       </div>
 
-      {/* 顶部标题 */}
-      <PageTitle 
-        title="代码游戏智能体" 
-        subtitle="嘿，小小创作者～今天想玩点什么？" 
-      />
-
-      {/* 主内容区域 */}
-      <div className="flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-16 pb-8 lg:pb-16 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 xl:gap-20 max-w-7xl w-full">
-          {/* 左侧 - 吉祥物 */}
-          <div className="flex-shrink-0">
-            <AnimatedMascot imageSrc={qieImage} />
+      {/* 主内容区域 - 吉祥物由全局 GlobalMascot 渲染在页面中央 */}
+      <div className="flex-1 flex flex-col justify-center items-center relative z-10 pb-16">
+        {/* 标题和选项的容器 - 靠近底部，标题在按钮上方 */}
+        <div className="w-full max-w-2xl px-4 mt-auto mb-8">
+          {/* 标题 - 位于按钮上方，间距80px */}
+          <div style={{ marginBottom: '80px' }}>
+            <PageTitle 
+              title="代码游戏智能体" 
+              subtitle="嘿，小小创作者～今天想玩点什么？" 
+            />
           </div>
 
-          {/* 右侧 - 对话气泡和选项 */}
-          <div className="flex-1 w-full max-w-2xl lg:max-w-3xl">
-
-            {/* 选项列表 */}
-            <OptionsList options={options} />
-          </div>
+          {/* 选项列表 */}
+          <OptionsList options={options} />
         </div>
       </div>
     </div>

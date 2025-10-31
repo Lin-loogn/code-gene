@@ -31,6 +31,19 @@ export const GameDevelopmentPage: React.FC = () => {
       window.removeEventListener('mascot-drag-end' as any, handleDragEnd);
     };
   }, []);
+
+  // 监听样式切换事件
+  useEffect(() => {
+    const handleAspectRatioChanged = (event: CustomEvent<{ targetPanel: 'chat' | 'game'; uiFocus: 'chat' | 'game' }>) => {
+      const { uiFocus } = event.detail;
+      setFocusedPanel(uiFocus);
+    };
+    
+    window.addEventListener('aspect-ratio-changed' as any, handleAspectRatioChanged);
+    return () => {
+      window.removeEventListener('aspect-ratio-changed' as any, handleAspectRatioChanged);
+    };
+  }, []);
   
   // 处理面板聚焦
   const handlePanelFocus = (panel: 'chat' | 'game') => {
@@ -97,7 +110,10 @@ export const GameDevelopmentPage: React.FC = () => {
         </div>
       ) : (
         /* 9:16 竖屏布局 - 专用布局 */
-        <GameDevelopmentLayout9x16 />
+        <GameDevelopmentLayout9x16 
+          focusedPanel={focusedPanel}
+          onPanelFocus={handlePanelFocus}
+        />
       )}
       
       {/* 可拖动吉祥物 - 由全局 GlobalMascot 渲染 */}

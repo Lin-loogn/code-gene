@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import { useLocation } from 'react-router-dom';
 import { EnhancedMascot } from './EnhancedMascot';
 import { useMascotStore } from '@/store/useMascotStore';
+import { useUIStore } from '@/store/useUIStore';
 import type { Scene } from './types';
 
 // 路由路径到场景的映射
@@ -20,17 +21,33 @@ const ROUTE_TO_SCENE: Record<string, Scene> = {
 // 各场景的默认位置（考虑吉祥物大小 256x256）
 const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
   home: { 
-    x: typeof window !== 'undefined' ? window.innerWidth - 400 : 800, 
-    y: typeof window !== 'undefined' ? window.innerHeight - 400 : 400 
+    x: typeof window !== 'undefined' ? window.innerWidth / 2 - 128 : 500, 
+    y: typeof window !== 'undefined' ? window.innerHeight / 2 - 128 : 400 
   },
   select: { 
-    // 左侧区域的正中心 - 考虑p-6的24px padding，公式为 24 + width/6 - 128
-    x: typeof window !== 'undefined' ? 24 + (window.innerWidth / 6) - 128 : 100,
+    // 左侧区域的中心 - 内容居中，左右等宽，计算左侧区域的中心
+    x: typeof window !== 'undefined' ? (() => {
+      const padding = 24; // px-6的24px padding
+      const contentWidth = 1200; // 中间内容宽度
+      const availableWidth = window.innerWidth - padding * 2;
+      const actualContentWidth = Math.min(contentWidth, availableWidth);
+      const leftWidth = (availableWidth - actualContentWidth) / 2;
+      // 左侧区域中心 = padding + leftWidth / 2 - 128 (吉祥物中心偏移)
+      return padding + leftWidth / 2 - 128;
+    })() : 100,
     y: typeof window !== 'undefined' ? 64 + (window.innerHeight - 64) / 2 - 128 : 300
   },
   config: { 
-    // 与 select 相同的正中心位置 - 考虑p-6的24px padding，公式为 24 + width/6 - 128
-    x: typeof window !== 'undefined' ? 24 + (window.innerWidth / 6) - 128 : 100,
+    // 与 select 相同的左侧区域中心位置
+    x: typeof window !== 'undefined' ? (() => {
+      const padding = 24; // px-6的24px padding
+      const contentWidth = 1200; // 中间内容宽度
+      const availableWidth = window.innerWidth - padding * 2;
+      const actualContentWidth = Math.min(contentWidth, availableWidth);
+      const leftWidth = (availableWidth - actualContentWidth) / 2;
+      // 左侧区域中心 = padding + leftWidth / 2 - 128 (吉祥物中心偏移)
+      return padding + leftWidth / 2 - 128;
+    })() : 100,
     y: typeof window !== 'undefined' ? 64 + (window.innerHeight - 64) / 2 - 128 : 300
   },
   development: { 
@@ -47,7 +64,8 @@ const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
 
 export const GlobalMascot: React.FC = () => {
   const location = useLocation();
-  const { globalPosition, setGlobalPosition, transitionToScene, currentScene } = useMascotStore();
+  const { globalPosition, setGlobalPosition, transitionToScene, currentScene, setCurrentScene } = useMascotStore();
+  const { gameAspectRatio } = useUIStore();
   
   // 游戏开发页面的特殊状态
   const [focusedPanel, setFocusedPanel] = useState<'chat' | 'game'>('chat');
@@ -83,31 +101,77 @@ export const GlobalMascot: React.FC = () => {
     if (typeof window === 'undefined') return { x: 0, y: 0 };
     
     const headerHeight = 64;
-    const padding = 32;
-    const contentHeight = window.innerHeight - headerHeight - padding * 2;
-    const centerY = headerHeight + padding + (contentHeight / 2) - 128;
+    const contentHeight = window.innerHeight - headerHeight;
+    const centerY = headerHeight + (contentHeight / 2) - 128;
     
-    if (panel === 'chat') {
-      const chatWidth = 440;
-      const centerX = padding + (chatWidth / 2) - 128;
-      return { x: centerX, y: centerY };
-    } else {
+    if (gameAspectRatio === '16:9') {
+      // 16:9布局
+      const padding = 32;
       const chatWidth = 440;
       const gap = 32;
-      const gameWidth = window.innerWidth - padding * 2 - chatWidth - gap;
-      const centerX = padding + chatWidth + gap + (gameWidth / 2) - 128;
-      return { x: centerX, y: centerY };
+      
+      if (panel === 'chat') {
+        const centerX = padding + (chatWidth / 2) - 128;
+        return { x: centerX, y: centerY };
+      } else {
+        const gameWidth = window.innerWidth - padding * 2 - chatWidth - gap;
+        const centerX = padding + chatWidth + gap + (gameWidth / 2) - 128;
+        return { x: centerX, y: centerY };
+      }
+    } else {
+      // 9:16布局
+      const leftPadding = 30;
+      const gap = 30;
+      const rightPadding = 30;
+      const rightPanelWidth = 80; // 右侧信息栏宽度
+      
+      // 计算游戏部分的宽度（包含游戏展示和右侧信息栏）
+      // 游戏展示部分高度 = contentHeight - 48 (py-6 * 2) - 20 (上下各10px)
+      const gameDisplayHeight = contentHeight - 48 - 20;
+      // 游戏展示部分宽度（9:16比例）
+      const gameDisplayWidth = Math.floor(gameDisplayHeight * 9 / 16);
+      // 游戏部分总宽度 = 游戏展示宽度 + 20 (左右各10px边距) + 右侧信息栏宽度
+      const gamePanelWidth = gameDisplayWidth + 20 + rightPanelWidth;
+      
+      if (panel === 'chat') {
+        // AI聊天部分中心：左边界 + AI聊天部分宽度/2
+        const chatWidth = window.innerWidth - leftPadding - gap - gamePanelWidth - rightPadding;
+        const centerX = leftPadding + (chatWidth / 2) - 128;
+        return { x: centerX, y: centerY };
+      } else {
+        // 游戏整体部分中心：AI聊天部分右边界 + gap + 游戏部分宽度/2
+        const chatWidth = window.innerWidth - leftPadding - gap - gamePanelWidth - rightPadding;
+        const centerX = leftPadding + chatWidth + gap + (gamePanelWidth / 2) - 128;
+        return { x: centerX, y: centerY };
+      }
     }
-  }, []);
+  }, [gameAspectRatio]);
   
   // 判断吉祥物在哪一侧
   const getMascotSide = useCallback(() => {
     if (typeof window === 'undefined') return 'game';
-    const chatWidth = 440;
-    const padding = 32;
-    const chatRightEdge = padding + chatWidth;
-    return globalPosition.x < chatRightEdge ? 'chat' : 'game';
-  }, [globalPosition.x]);
+    
+    if (gameAspectRatio === '16:9') {
+      // 16:9布局
+      const chatWidth = 440;
+      const padding = 32;
+      const chatRightEdge = padding + chatWidth;
+      return globalPosition.x < chatRightEdge ? 'chat' : 'game';
+    } else {
+      // 9:16布局
+      const leftPadding = 30;
+      const gap = 30;
+      const rightPadding = 30;
+      const rightPanelWidth = 80;
+      const contentHeight = window.innerHeight - 64;
+      const gameDisplayHeight = contentHeight - 48 - 20;
+      const gameDisplayWidth = Math.floor(gameDisplayHeight * 9 / 16);
+      const gamePanelWidth = gameDisplayWidth + 20 + rightPanelWidth;
+      const chatWidth = window.innerWidth - leftPadding - gap - gamePanelWidth - rightPadding;
+      const chatRightEdge = leftPadding + chatWidth;
+      return globalPosition.x < chatRightEdge ? 'chat' : 'game';
+    }
+  }, [globalPosition.x, gameAspectRatio]);
   
   // 游戏开发页面的面板聚焦处理
   useEffect(() => {
@@ -140,26 +204,49 @@ export const GlobalMascot: React.FC = () => {
       
       setFocusedPanel(panel);
     };
+
+    // 处理样式切换后的特殊聚焦逻辑
+    const handleAspectRatioChanged = (event: CustomEvent<{ targetPanel: 'chat' | 'game'; uiFocus: 'chat' | 'game' }>) => {
+      const { targetPanel, uiFocus } = event.detail;
+      
+      // 直接移动吉祥物到目标位置
+      const newPos = calculateDevelopmentPanelCenter(targetPanel);
+      setGlobalPosition(newPos);
+      lastFocusedPanelRef.current = uiFocus;
+      
+      // 触发聚焦位移动画
+      import('@/utils/mascotAnimationTriggers').then(({ triggerFocusMove }) => {
+        triggerFocusMove();
+      });
+      
+      // 设置UI聚焦状态
+      setFocusedPanel(uiFocus);
+    };
     
     window.addEventListener('dev-panel-focus' as any, handlePanelFocus);
+    window.addEventListener('aspect-ratio-changed' as any, handleAspectRatioChanged);
     return () => {
       window.removeEventListener('dev-panel-focus' as any, handlePanelFocus);
+      window.removeEventListener('aspect-ratio-changed' as any, handleAspectRatioChanged);
     };
-  }, [scene, isDragging, getMascotSide, calculateDevelopmentPanelCenter, setGlobalPosition]);
+  }, [scene, isDragging, getMascotSide, calculateDevelopmentPanelCenter, setGlobalPosition, gameAspectRatio]);
   
-  // 页面切换时触发位置过渡和快速位移动画
+  // 页面切换时触发快速位移动画
   useEffect(() => {
     if (scene !== currentScene) {
-      let targetPosition = SCENE_POSITIONS[scene];
+      // 只有切换到游戏开发页面时才改变位置
+      const isEnteringDevelopment = scene === 'development' && currentScene !== 'development';
       
-      // 游戏开发页面特殊处理：初始位置在游戏面板中心
-      if (scene === 'development') {
-        targetPosition = calculateDevelopmentPanelCenter('game');
+      if (isEnteringDevelopment) {
+        // 切换到游戏开发页面，设置目标位置在游戏面板中心
+        const targetPosition = calculateDevelopmentPanelCenter('game');
         setFocusedPanel('chat');
         lastFocusedPanelRef.current = 'chat';
+        transitionToScene(scene, targetPosition);
+      } else {
+        // 其他情况，只更新场景，不改变位置
+        setCurrentScene(scene);
       }
-      
-      transitionToScene(scene, targetPosition);
       
       // 触发快速位移动画（页面切换）
       if (isInitializedRef.current) {
@@ -168,7 +255,7 @@ export const GlobalMascot: React.FC = () => {
         });
       }
     }
-  }, [scene, currentScene, transitionToScene, calculateDevelopmentPanelCenter]);
+  }, [scene, currentScene, transitionToScene, calculateDevelopmentPanelCenter, gameAspectRatio, setCurrentScene, setFocusedPanel]);
   
   // 处理位置变化（拖动）
   const handlePositionChange = (newPosition: { x: number; y: number }) => {
@@ -199,8 +286,8 @@ export const GlobalMascot: React.FC = () => {
     isInitializedRef.current = true;
   }, []);
   
-  // 只在非首页和非动画测试页面显示吉祥物
-  if (location.pathname === '/' || location.pathname === '/animation-test') {
+  // 只在非动画测试页面显示吉祥物
+  if (location.pathname === '/animation-test') {
     return null;
   }
   

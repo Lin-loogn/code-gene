@@ -6,6 +6,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '@/store/useUIStore';
 import { useGameStore } from '@/store/useGameStore';
+import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { Monitor, Image, RotateCcw, Gamepad2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
 
@@ -13,13 +14,24 @@ export const FunctionButtons: React.FC = () => {
   const navigate = useNavigate();
   const { activeTab, setActiveTab } = useUIStore();
   const { currentGame, setCurrentGame, addToHistory } = useGameStore();
+  const { forceSetState } = useMascotAnimationStore();
 
-  // 运行/重启游戏
+  // 启动游戏
   const handleRun = () => {
+    console.log('[游戏启动] 点击启动按钮');
+    
+    // 1. 触发游戏重新加载事件（通过全局事件触发GameWebView重新加载）
+    window.dispatchEvent(new CustomEvent('game-reload'));
+    
+    // 2. 切换吉祥物状态，播放 touchBodyHappyTurn 动画
+    console.log('[游戏启动] 切换吉祥物到 gameRestart 状态');
+    forceSetState('gameRestart');
+    
+    // 3. 如果有当前游戏，重新加载；否则运行新游戏
     if (currentGame) {
-      // 重启游戏
+      console.log('[游戏启动] 重新加载当前游戏:', currentGame.name);
     } else {
-      // 运行新游戏
+      console.log('[游戏启动] 运行新游戏');
     }
   };
 
@@ -70,7 +82,6 @@ export const FunctionButtons: React.FC = () => {
       label: '展示',
       onClick: () => setActiveTab('game'),
       active: activeTab === 'game',
-      color: 'from-purple-400 to-pink-500'
     },
     {
       id: 'assets',
@@ -78,15 +89,14 @@ export const FunctionButtons: React.FC = () => {
       label: '素材',
       onClick: () => setActiveTab('assets'),
       active: activeTab === 'assets',
-      color: 'from-blue-400 to-cyan-500'
     },
     {
-      id: 'restart',
+      id: 'start',
       icon: RotateCcw,
-      label: '重启',
+      label: '启动',
       onClick: handleRun,
       active: false,
-      color: 'from-green-400 to-emerald-500'
+      color: 'from-blue-400 to-cyan-500'
     },
     {
       id: 'play',
@@ -94,13 +104,13 @@ export const FunctionButtons: React.FC = () => {
       label: '畅玩',
       onClick: handlePlay,
       active: false,
-      color: 'from-orange-400 to-red-500'
+      color: 'from-green-400 to-emerald-500'
     }
   ];
 
   return (
     <div className="flex flex-col items-center justify-between h-full py-8">
-      {/* 上排按钮 */}
+      {/* 上排按钮 - Tab切换 */}
       <div className="flex flex-col gap-6">
         {buttons.slice(0, 2).map((button) => {
           const Icon = button.icon;
@@ -109,24 +119,26 @@ export const FunctionButtons: React.FC = () => {
               key={button.id}
               onClick={button.onClick}
               className={cn(
-                'w-20 h-20 rounded-full flex flex-col items-center justify-center gap-1',
-                'bg-gradient-to-br shadow-xl hover:shadow-2xl transition-all duration-300',
-                'transform hover:scale-110 border-3 border-white/50',
+                'w-16 h-32 rounded-2xl flex flex-col items-center justify-center gap-1',
+                'shadow-xl hover:shadow-2xl transition-all duration-300',
+                'transform hover:scale-110 border-3',
                 button.active 
-                  ? 'text-white scale-105' 
-                  : 'text-white hover:scale-110',
-                `bg-gradient-to-br ${button.color} hover:from-opacity-90 hover:to-opacity-90`
+                  ? 'bg-white text-purple-600 scale-105 border-white shadow-2xl'
+                  : 'bg-white/20 text-white hover:bg-white/30 border-white/30'
               )}
               title={button.label}
             >
               <Icon className="w-8 h-8" />
-              <span className="text-xs font-bold">{button.label}</span>
+              <div className="flex flex-col items-center">
+                <span className="text-lg font-bold leading-none">{button.label[0]}</span>
+                <span className="text-lg font-bold leading-none">{button.label[1]}</span>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* 下排按钮 */}
+      {/* 下排按钮 - 功能按钮 */}
       <div className="flex flex-col gap-6">
         {buttons.slice(2, 4).map((button) => {
           const Icon = button.icon;
@@ -135,18 +147,18 @@ export const FunctionButtons: React.FC = () => {
               key={button.id}
               onClick={button.onClick}
               className={cn(
-                'w-20 h-20 rounded-full flex flex-col items-center justify-center gap-1',
-                'bg-gradient-to-br shadow-xl hover:shadow-2xl transition-all duration-300',
+                'w-16 h-32 rounded-2xl flex flex-col items-center justify-center gap-1',
+                'shadow-xl hover:shadow-2xl transition-all duration-300',
                 'transform hover:scale-110 border-3 border-white/50',
-                button.active 
-                  ? 'text-white scale-105' 
-                  : 'text-white hover:scale-110',
-                `bg-gradient-to-br ${button.color} hover:from-opacity-90 hover:to-opacity-90`
+                `bg-gradient-to-br ${button.color} text-white hover:scale-110`
               )}
               title={button.label}
             >
               <Icon className="w-8 h-8" />
-              <span className="text-xs font-bold">{button.label}</span>
+              <div className="flex flex-col items-center">
+                <span className="text-lg font-bold leading-none">{button.label[0]}</span>
+                <span className="text-lg font-bold leading-none">{button.label[1]}</span>
+              </div>
             </button>
           );
         })}

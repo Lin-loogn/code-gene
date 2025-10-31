@@ -119,6 +119,15 @@ export const ChatPanel: React.FC = () => {
   const handleToggleAspectRatio = () => {
     const newRatio = gameAspectRatio === '16:9' ? '9:16' : '16:9';
     setGameAspectRatio(newRatio);
+    
+    // 切换样式后，让吉祥物移动到游戏整体部分的位置，然后UI聚焦到AI聊天部分
+    // 延迟一下确保布局已经更新
+    setTimeout(() => {
+      // 发送特殊事件，直接移动吉祥物到游戏部分位置，同时UI聚焦到chat
+      window.dispatchEvent(new CustomEvent('aspect-ratio-changed', { 
+        detail: { targetPanel: 'game', uiFocus: 'chat' } 
+      }));
+    }, 50);
   };
   
   return (

@@ -276,17 +276,14 @@ export const GameSelectePage: React.FC = () => {
       <Header />
       
       {/* 主内容区 */}
-      <div className="flex-1 flex overflow-hidden gap-6 p-6">
-        {/* 左侧吉祥物区域 - 占1/3宽度（全局吉祥物会显示在这里） */}
-        <div className="w-1/3 flex-shrink-0 relative flex items-center justify-center">
+      <div className="flex-1 flex overflow-hidden px-6 py-6">
+        {/* 左侧空白区域 - 吉祥物会显示在这里 */}
+        <div className="flex-1 flex-shrink-0 relative flex items-center justify-center">
           {/* 吉祥物由全局 GlobalMascot 渲染 */}
         </div>
         
-        {/* 分隔线 */}
-        <div className="w-0.5 bg-secondary/30 self-stretch"></div>
-        
-        {/* 右侧游戏库区域 - 占2/3宽度 */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        {/* 中间游戏库区域 - 居中显示，固定最大宽度 */}
+        <div className="flex-shrink-0 flex flex-col overflow-hidden" style={{ width: '1200px', maxWidth: 'calc(100vw - 96px)' }}>
           {/* 游戏库展示 - 包含标签切换 */}
           <div className="flex-1 overflow-hidden">
             <GameLibrary
@@ -302,6 +299,10 @@ export const GameSelectePage: React.FC = () => {
               onTabChange={handleTabChange}
             />
           </div>
+        </div>
+        
+        {/* 右侧空白区域 - 与左侧等宽 */}
+        <div className="flex-1 flex-shrink-0 relative">
         </div>
       </div>
     </div>
