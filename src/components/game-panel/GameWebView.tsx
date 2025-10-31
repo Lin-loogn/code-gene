@@ -39,6 +39,7 @@ export const GameWebView = forwardRef<GameWebViewRef, GameWebViewProps>(({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isGameFocused, setIsGameFocused] = useState(false);
 
   // 获取游戏URL
   const getGameUrl = () => {
@@ -109,6 +110,31 @@ export const GameWebView = forwardRef<GameWebViewRef, GameWebViewProps>(({
     reload: handleReload
   }));
 
+  // 监听全局重新加载事件
+  useEffect(() => {
+    const handleGameReload = () => {
+      console.log('[GameWebView] 接收到全局重新加载事件');
+      handleReload();
+    };
+    
+    window.addEventListener('game-reload' as any, handleGameReload);
+    return () => {
+      window.removeEventListener('game-reload' as any, handleGameReload);
+    };
+  }, []);
+
+  // 监听聚焦状态变化
+  useEffect(() => {
+    const handlePanelFocus = (event: CustomEvent<{ panel: 'chat' | 'game' }>) => {
+      setIsGameFocused(event.detail.panel === 'game');
+    };
+    
+    window.addEventListener('dev-panel-focus' as any, handlePanelFocus);
+    return () => {
+      window.removeEventListener('dev-panel-focus' as any, handlePanelFocus);
+    };
+  }, []);
+
   return (
     <div
       className={cn(
@@ -120,23 +146,25 @@ export const GameWebView = forwardRef<GameWebViewRef, GameWebViewProps>(({
         height: `${height}px`
       }}
     >
-      {/* 透明覆盖层 - 让点击事件能够冒泡到父容器 */}
-      <div 
-        className="absolute inset-0 z-20 pointer-events-auto"
-        style={{ 
-          background: 'transparent',
-          cursor: 'pointer'
-        }}
-        onClick={(e) => {
-          // 阻止默认行为，但允许事件冒泡
-          e.stopPropagation();
-          // 手动触发父容器的点击事件
-          const parentContainer = e.currentTarget.closest('[data-panel-container]') as HTMLElement;
-          if (parentContainer) {
-            parentContainer.click();
-          }
-        }}
-      />
+      {/* 透明覆盖层 - 只在未聚焦时显示，让点击事件能够冒泡到父容器 */}
+      {!isGameFocused && (
+        <div 
+          className="absolute inset-0 z-20 pointer-events-auto"
+          style={{ 
+            background: 'transparent',
+            cursor: 'pointer'
+          }}
+          onClick={(e) => {
+            // 阻止默认行为，但允许事件冒泡
+            e.stopPropagation();
+            // 手动触发父容器的点击事件
+            const parentContainer = e.currentTarget.closest('[data-panel-container]') as HTMLElement;
+            if (parentContainer) {
+              parentContainer.click();
+            }
+          }}
+        />
+      )}
       
       <iframe
         ref={iframeRef}
@@ -148,7 +176,7 @@ export const GameWebView = forwardRef<GameWebViewRef, GameWebViewProps>(({
         scrolling="no"
         style={{
           overflow: 'hidden',
-          pointerEvents: 'none' // 禁用iframe的鼠标事件
+          pointerEvents: isGameFocused ? 'auto' : 'none' // 聚焦时启用iframe的鼠标事件
         }}
       />
 

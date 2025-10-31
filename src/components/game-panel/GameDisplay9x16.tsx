@@ -10,18 +10,17 @@ import { GAME_SERVER_CONFIG_9x16 } from '@/utils/constants';
 
 export const GameDisplay9x16: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [containerSize, setContainerSize] = React.useState({ width: 0, height: 0 });
+  const [gameSize, setGameSize] = React.useState({ width: 0, height: 0 });
   
-  // 固定游戏尺寸：468×864像素
-  const gameSize = { width: 468, height: 864 };
-  
-  // 计算容器尺寸 - 根据高度计算9.5:16比例
+  // 计算容器尺寸 - 根据高度计算9:16比例
   const calculateContainerSize = () => {
     if (containerRef.current) {
       const containerHeight = containerRef.current.clientHeight;
-      // 9.5:16比例，高度为容器高度，宽度 = 高度 * 9.5 / 16
-      const width = Math.floor(containerHeight * 9.5 / 16);
-      setContainerSize({ width, height: containerHeight });
+      // 游戏内容高度为容器高度-20px（上下各留10px）
+      const gameHeight = containerHeight - 20;
+      // 9:16比例，宽度 = 高度 * 9 / 16
+      const gameWidth = Math.floor(gameHeight * 9 / 16);
+      setGameSize({ width: gameWidth, height: gameHeight });
     }
   };
 
@@ -47,12 +46,12 @@ export const GameDisplay9x16: React.FC = () => {
       ref={containerRef}
       className="relative w-full h-full flex items-center justify-center"
     >
-      {/* 游戏展示容器 - 9.5:16比例，根据高度计算宽度，圆角设计 */}
+      {/* 游戏展示容器 - 背景容器宽度为游戏宽度+20px，高度为容器高度 */}
       <div 
-        className="relative flex items-center justify-center rounded-[32px] overflow-hidden"
+        className="relative flex items-center justify-center"
         style={{
-          width: `${containerSize.width}px`,
-          height: `${containerSize.height}px`,
+          width: `${gameSize.width + 20}px`,
+          height: `${gameSize.height + 20}px`,
           backgroundImage: `url(${bg04Image})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
@@ -60,7 +59,7 @@ export const GameDisplay9x16: React.FC = () => {
         }}
       >
         {/* 背景透明度遮罩 */}
-        <div className="absolute inset-0 bg-white/30 rounded-[32px]"></div>
+        <div className="absolute inset-0 bg-white/30"></div>
         {/* 游戏显示区域 - 使用WebView组件 */}
         <GameWebView
           width={gameSize.width}

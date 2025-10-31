@@ -126,14 +126,14 @@ export const GamePanel: React.FC = () => {
         
         {/* 右侧：运行/重启按钮 + 畅玩按钮 */}
         <div className="flex items-center gap-3 relative z-10">
-          {/* 运行/重启按钮 */}
+          {/* 启动按钮 */}
           <button 
             onClick={handleRun}
             className="bg-gradient-to-br from-blue-400 to-cyan-500 hover:from-blue-500 hover:to-cyan-600 text-white font-bold px-8 py-3 rounded-2xl transition-all shadow-2xl flex items-center gap-3 text-lg transform hover:scale-110 border-3 border-white/50"
-            title={!currentGame ? '运行新游戏' : '重启游戏'}
+            title="启动游戏"
           >
             <RotateCcw className="w-6 h-6" /> 
-            <span>运行/重启</span>
+            <span>启动</span>
           </button>
           
           {/* 畅玩按钮 */}
