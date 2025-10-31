@@ -24,14 +24,14 @@ const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
     y: typeof window !== 'undefined' ? window.innerHeight - 400 : 400 
   },
   select: { 
-    // 左侧区域的正中心
-    x: typeof window !== 'undefined' ? (window.innerWidth / 3) / 2 - 128 : 100,
-    y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 300
+    // 左侧区域的正中心 - 考虑p-6的24px padding，公式为 24 + width/6 - 128
+    x: typeof window !== 'undefined' ? 24 + (window.innerWidth / 6) - 128 : 100,
+    y: typeof window !== 'undefined' ? 64 + (window.innerHeight - 64) / 2 - 128 : 300
   },
   config: { 
-    // 与 select 相同的正中心位置
-    x: typeof window !== 'undefined' ? (window.innerWidth / 3) / 2 - 128 : 100,
-    y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 300
+    // 与 select 相同的正中心位置 - 考虑p-6的24px padding，公式为 24 + width/6 - 128
+    x: typeof window !== 'undefined' ? 24 + (window.innerWidth / 6) - 128 : 100,
+    y: typeof window !== 'undefined' ? 64 + (window.innerHeight - 64) / 2 - 128 : 300
   },
   development: { 
     x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500,

@@ -2,7 +2,7 @@
  * 增强版吉祥物组件
  * 单一职责：组合各个子组件，提供完整的吉祥物功能
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Scene } from './types';
 import { IDLE_ANIMATION_KEYS } from './animations';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
@@ -34,6 +34,7 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
   onDragEnd,
 }) => {
   // ========== 全局状态管理 ==========
+  const isInitializedRef = useRef<boolean>(false);
   const {
     recordActivity,
     startSleepDetection,
@@ -120,9 +121,17 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
     };
   }, [recordActivity]);
 
-  // 主初始化逻辑
+  // 主初始化逻辑（只在首次挂载时执行）
   useEffect(() => {
+    // 如果已经初始化过，跳过
+    if (isInitializedRef.current) {
+      console.log('[EnhancedMascot] 已初始化，跳过重复初始化');
+      return;
+    }
+    
     const initialize = async () => {
+      console.log('[EnhancedMascot] 开始初始化');
+      
       // 设置初始欢迎语
       setInitialMessage();
       
@@ -130,7 +139,7 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
       const sceneAnimations: Record<Scene, string> = {
         home: IDLE_ANIMATION_KEYS[Math.floor(Math.random() * IDLE_ANIMATION_KEYS.length)],
         select: IDLE_ANIMATION_KEYS[Math.floor(Math.random() * IDLE_ANIMATION_KEYS.length)],
-        config: 'thinkHappy',
+        config: IDLE_ANIMATION_KEYS[Math.floor(Math.random() * IDLE_ANIMATION_KEYS.length)],
         development: 'workWriteHappy',
         play: IDLE_ANIMATION_KEYS[Math.floor(Math.random() * IDLE_ANIMATION_KEYS.length)],
       };
@@ -146,6 +155,8 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
         'stateSitHappy',
         'raiseDynamicHappy',
         'raiseStaticHappy',
+        'startupHappy1',
+        'startupHappy2',
       ];
       
       // 初始化动画资源
@@ -157,6 +168,9 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
       // 初始化各个系统
       initializeAnimation(initialAnim);
       initializeDialogue();
+      
+      // 标记已初始化
+      isInitializedRef.current = true;
       
       // 后台加载其他动画（不影响当前播放）
       Promise.all(priorityAnimations.map(key => preloadAnimation(key))).then(() => {
@@ -180,7 +194,7 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
       cleanupAnimation();
       cleanupInteraction();
     };
-  }, [scene]);
+  }, [scene, setInitialMessage, initializeAnimations, preloadAnimation, initializeAnimation, initializeDialogue, cleanupDialogue, cleanupAnimation, cleanupInteraction, loadedImagesRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ========== 渲染 ==========
   return (
