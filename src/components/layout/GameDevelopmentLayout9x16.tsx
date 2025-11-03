@@ -19,10 +19,10 @@ export const GameDevelopmentLayout9x16: React.FC<GameDevelopmentLayout9x16Props>
 }) => {
 
   return (
-    <div className="flex-1 flex overflow-hidden gap-[30px] pl-[30px] pr-[30px] relative z-10">
+    <div className="flex-1 flex overflow-hidden gap-[30px] relative z-10">
       {/* 左侧聊天面板 - 占据剩余宽度，保持上下边距 */}
       <div 
-        className={`flex-1 flex-shrink-0 py-6 relative transition-all duration-300 ${
+        className={`flex-1 flex-shrink-0 relative transition-all duration-300 ${
           showConfigOverlay
             ? 'opacity-50 blur-[1px]'
             : focusedPanel === 'chat' 
@@ -41,7 +41,7 @@ export const GameDevelopmentLayout9x16: React.FC<GameDevelopmentLayout9x16Props>
       
       {/* 右侧游戏面板 - 包含游戏展示和右侧信息栏的整体容器 */}
       <div 
-        className={`flex-shrink-0 py-6 relative transition-all duration-300 ${
+        className={`flex-shrink-0 relative transition-all duration-300 ${
           showConfigOverlay
             ? 'opacity-50 blur-[1px]'
             : focusedPanel === 'game' 

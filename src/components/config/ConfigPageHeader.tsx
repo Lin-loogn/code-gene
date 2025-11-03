@@ -9,14 +9,16 @@ import { ConfigStep } from '@/types';
 interface ConfigPageHeaderProps {
   onStartDevelopment: () => void;
   currentStep?: ConfigStep;
+  selectedOptions?: Record<string, any>;
 }
 
 export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({ 
   onStartDevelopment,
-  currentStep = 'initial'
+  currentStep = 'initial',
+  selectedOptions = {}
 }) => {
-  // 判断是否为最后一步
-  const isLastStep = currentStep === 'gameControl';
+  // 判断是否为最后一步且已选择：只有选择了最后一个选项（gameControl）才显示"立刻开始"
+  const isLastStepSelected = selectedOptions['gameControl'] !== undefined;
   
   return (
     <div className="flex-shrink-0 mb-6">
@@ -34,7 +36,7 @@ export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({
         </div>
         
         {/* 开始按钮 - 根据步骤显示不同的按钮 */}
-        {isLastStep ? (
+        {isLastStepSelected ? (
           <button
             onClick={onStartDevelopment}
             className="px-8 py-4 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3 bg-gradient-to-r from-green-400 to-blue-500"
