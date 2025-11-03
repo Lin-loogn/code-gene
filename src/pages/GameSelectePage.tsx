@@ -4,7 +4,7 @@
  */
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
-import { GameLibrary } from '@/components/game-library';
+import { GameLibrary, GameLibraryBackgroundLeft, GameLibraryBackgroundRight } from '@/components/game-library';
 import { GameLibraryType, GameLibraryItem } from '@/types';
 
 export const GameSelectePage: React.FC = () => {
@@ -280,6 +280,8 @@ export const GameSelectePage: React.FC = () => {
         {/* 左侧空白区域 - 吉祥物会显示在这里 */}
         <div className="flex-1 flex-shrink-0 relative flex items-center justify-center">
           {/* 吉祥物由全局 GlobalMascot 渲染 */}
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundLeft />
         </div>
         
         {/* 中间游戏库区域 - 居中显示，固定最大宽度 */}
@@ -303,6 +305,8 @@ export const GameSelectePage: React.FC = () => {
         
         {/* 右侧空白区域 - 与左侧等宽 */}
         <div className="flex-1 flex-shrink-0 relative">
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundRight />
         </div>
       </div>
     </div>
