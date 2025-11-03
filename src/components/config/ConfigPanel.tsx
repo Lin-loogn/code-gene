@@ -25,7 +25,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
 }) => {
   return (
     <div className="flex-1 flex items-center justify-center">
-      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-white/50 w-[750px] h-[700px] flex flex-col relative">
+      <div className="w-[750px] h-[700px] flex flex-col relative">
         <ConfigQuestion
           currentStep={currentStep}
           selectedOptions={selectedOptions}

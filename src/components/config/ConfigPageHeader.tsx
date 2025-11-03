@@ -15,9 +15,9 @@ export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({
   isConfigComplete = false
 }) => {
   return (
-    <div className="flex-shrink-0 mb-6 mt-4">
+    <div className="flex-shrink-0 mb-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 mb-4">
+        <div className="flex items-center gap-4">
           <div className="p-4 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl shadow-lg">
             <Sparkles className="w-8 h-8 text-white" />
           </div>
@@ -50,6 +50,8 @@ export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({
           </div>
         </button>
       </div>
+      {/* 分隔线 */}
+      <div className="mt-6 border-t border-gray-200"></div>
     </div>
   );
 };

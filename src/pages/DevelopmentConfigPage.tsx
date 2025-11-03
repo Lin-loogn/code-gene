@@ -10,6 +10,7 @@ import { ConfigStep } from '@/components/config/types';
 import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
 import { useUIStore } from '@/store/useUIStore';
 import { GameType, GameStyle, GameOrientation, GameControl } from '@/types';
+import { GameLibraryBackgroundLeft, GameLibraryBackgroundRight } from '@/components/game-library';
 
 export const DevelopmentConfigPage: React.FC = () => {
   const navigate = useNavigate();
@@ -104,10 +105,15 @@ export const DevelopmentConfigPage: React.FC = () => {
         {/* 左侧空白区域 - 吉祥物会显示在这里 */}
         <div className="flex-1 flex-shrink-0 relative flex items-center justify-center">
           {/* 吉祥物由全局 GlobalMascot 渲染 */}
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundLeft />
         </div>
         
         {/* 中间配置区域 - 居中显示，固定最大宽度 */}
-        <div className="flex-shrink-0 flex flex-col overflow-hidden relative" style={{ width: '1200px', maxWidth: 'calc(100vw - 96px)' }}>
+        <div 
+          className="flex-shrink-0 flex flex-col overflow-hidden relative bg-white rounded-3xl shadow-2xl border-4 border-white/50 p-10" 
+          style={{ width: '1200px', maxWidth: 'calc(100vw - 96px)' }}
+        >
           {/* 页面标题 */}
           <ConfigPageHeader 
             onStartDevelopment={handleStartDevelopment}
@@ -127,6 +133,8 @@ export const DevelopmentConfigPage: React.FC = () => {
         
         {/* 右侧空白区域 - 与左侧等宽 */}
         <div className="flex-1 flex-shrink-0 relative">
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundRight />
         </div>
       </div>
     </div>
