@@ -24,17 +24,15 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onGoToGameLibrary,
 }) => {
   return (
-    <div className="flex-1 flex items-center justify-center">
-      <div className="w-[750px] h-[700px] flex flex-col relative">
-        <ConfigQuestion
-          currentStep={currentStep}
-          selectedOptions={selectedOptions}
-          onOptionSelect={onOptionSelect}
-          onBack={onBack}
-          onStartDevelopment={onStartDevelopment}
-          onGoToGameLibrary={onGoToGameLibrary}
-        />
-      </div>
+    <div className="flex-1 flex flex-col relative min-h-0">
+      <ConfigQuestion
+        currentStep={currentStep}
+        selectedOptions={selectedOptions}
+        onOptionSelect={onOptionSelect}
+        onBack={onBack}
+        onStartDevelopment={onStartDevelopment}
+        onGoToGameLibrary={onGoToGameLibrary}
+      />
     </div>
   );
 };

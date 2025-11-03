@@ -11,7 +11,7 @@ import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { gameApi } from '@/services/api';
 import { WELCOME_MESSAGES } from '@/utils/constants';
-import { Smartphone, Monitor } from 'lucide-react';
+import { Smartphone, Monitor, Settings } from 'lucide-react';
 
 export const ChatPanel: React.FC = () => {
   const { 
@@ -129,6 +129,11 @@ export const ChatPanel: React.FC = () => {
       }));
     }, 50);
   };
+
+  // 打开配置覆盖层
+  const handleOpenConfig = () => {
+    window.dispatchEvent(new CustomEvent('open-config-overlay'));
+  };
   
   return (
     <div className="flex flex-col h-full">
@@ -136,7 +141,13 @@ export const ChatPanel: React.FC = () => {
       <div className="flex flex-col h-full bg-white rounded-[28px] shadow-2xl overflow-hidden transform hover:shadow-3xl transition-all duration-300">
         {/* 顶部标题区域 */}
         <div className="flex-shrink-0 bg-gradient-to-br from-sky-400 via-blue-400 to-cyan-400 text-white px-6 py-4 flex items-center justify-between border-b-4 border-sky-500 shadow-lg">
-          <div></div>
+          <button
+            onClick={handleOpenConfig}
+            className="w-12 h-12 bg-white/20 hover:bg-white/30 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
+            title="设置游戏开发配置"
+          >
+            <Settings className="w-6 h-6" />
+          </button>
           <h2 className="px-6 py-3 text-lg font-bold drop-shadow-lg font-kids">和AI小助手聊聊天吧</h2>
           <button
             onClick={handleToggleAspectRatio}

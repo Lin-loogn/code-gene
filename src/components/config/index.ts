@@ -3,6 +3,7 @@
  */
 export { ConfigPanel } from './ConfigPanel';
 export { ConfigQuestion } from './ConfigQuestion';
+export { ConfigOverlay } from './ConfigOverlay';
 export { ConfigOptionButton } from './ConfigOptionButton';
 export { ConfigPageHeader } from './ConfigPageHeader';
 export type { ConfigStep, ConfigOption, ConfigQuestion as ConfigQuestionType } from '@/types/config';

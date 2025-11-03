@@ -117,7 +117,7 @@ export const DevelopmentConfigPage: React.FC = () => {
           {/* 页面标题 */}
           <ConfigPageHeader 
             onStartDevelopment={handleStartDevelopment}
-            isConfigComplete={false}
+            currentStep={currentStep}
           />
           
           {/* 配置面板 */}

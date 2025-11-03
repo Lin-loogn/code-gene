@@ -3,17 +3,21 @@
  * 单一职责：展示配置页面的标题和快捷操作按钮
  */
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Gamepad2 } from 'lucide-react';
+import { ConfigStep } from '@/types';
 
 interface ConfigPageHeaderProps {
   onStartDevelopment: () => void;
-  isConfigComplete?: boolean;
+  currentStep?: ConfigStep;
 }
 
 export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({ 
   onStartDevelopment,
-  isConfigComplete = false
+  currentStep = 'initial'
 }) => {
+  // 判断是否为最后一步
+  const isLastStep = currentStep === 'gameControl';
+  
   return (
     <div className="flex-shrink-0 mb-6">
       <div className="flex items-center justify-between">
@@ -29,26 +33,36 @@ export const ConfigPageHeader: React.FC<ConfigPageHeaderProps> = ({
           </div>
         </div>
         
-        {/* 开始按钮 - 根据配置完成状态显示不同内容 */}
-        <button
-          onClick={onStartDevelopment}
-          className={`px-8 py-4 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3 ${
-            isConfigComplete 
-              ? 'bg-gradient-to-r from-green-400 to-blue-500' 
-              : 'bg-gradient-to-r from-orange-400 to-pink-500'
-          }`}
-        >
-          <Sparkles className="w-6 h-6" />
-          <div className="text-left">
-            <div>{isConfigComplete ? '立刻开始' : '直接开始'}</div>
-            <div className="text-sm font-normal opacity-90">
-              {isConfigComplete 
-                ? '配置完成，开始游戏开发' 
-                : '跳过选项，以默认配置开始游戏开发'
-              }
+        {/* 开始按钮 - 根据步骤显示不同的按钮 */}
+        {isLastStep ? (
+          <button
+            onClick={onStartDevelopment}
+            className="px-8 py-4 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3 bg-gradient-to-r from-green-400 to-blue-500"
+            style={{ width: '340px', height: '80px' }}
+          >
+            <Gamepad2 className="w-6 h-6 flex-shrink-0" />
+            <div className="text-center flex-1">
+              <div>立刻开始</div>
+              <div className="text-xs font-normal opacity-90 whitespace-nowrap">
+                配置完成，开始游戏开发
+              </div>
             </div>
-          </div>
-        </button>
+          </button>
+        ) : (
+          <button
+            onClick={onStartDevelopment}
+            className="px-8 py-4 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 flex items-center gap-3 bg-gradient-to-r from-orange-400 to-pink-500"
+            style={{ width: '340px', height: '80px' }}
+          >
+            <Sparkles className="w-6 h-6 flex-shrink-0" />
+            <div className="text-center flex-1">
+              <div>直接开始</div>
+              <div className="text-xs font-normal opacity-90 whitespace-nowrap">
+                跳过选项，以默认配置开始
+              </div>
+            </div>
+          </button>
+        )}
       </div>
       {/* 分隔线 */}
       <div className="mt-6 border-t border-gray-200"></div>
