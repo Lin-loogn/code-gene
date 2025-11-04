@@ -375,6 +375,103 @@ import { GameCard } from '../../../components/gameLibrary/GameCard';
 
 ---
 
+## 🆔 ID 生成规范（必须严格遵守）
+
+### 核心原则
+
+**项目中所有需要生成ID的地方，必须使用雪花算法（Snowflake ID）！**
+
+### 使用方法
+
+```typescript
+import { generateSnowflakeId } from '@/utils/snowflake';
+
+// ✅ 正确：使用雪花算法生成 long 类型 ID
+const sessionId: number = generateSnowflakeId();
+const gameId: number = generateSnowflakeId();
+const userId: number = generateSnowflakeId();
+```
+
+### 适用场景
+
+**必须使用雪花算法的场景**：
+1. **会话ID** (`sessionId`) - 用于AI对话会话标识
+2. **游戏ID** (`gameId`) - 用于游戏唯一标识
+3. **用户ID** (`userId`) - 用于用户标识
+4. **所有后端交互的业务ID** - 确保全局唯一性
+
+**不需要使用雪花算法的场景**：
+- 前端UI临时ID（如React key、本地临时标识）- 可以使用 `Date.now()` 或 `uuid`
+- 纯展示用途的简单标识
+
+### 类型定义
+
+```typescript
+// ✅ 正确：ID 字段使用 number 类型（long）
+export interface GameConfig {
+  id: number;        // 使用 number 存储 64 位整数
+  sessionId: number;
+  userId?: number;
+}
+
+// ❌ 错误：不要使用 string 或自定义生成方式
+export interface GameConfig {
+  id: string;  // ❌ 错误
+  id: `${Date.now()}_${Math.random()}`;  // ❌ 错误
+}
+```
+
+### 错误示例
+
+```typescript
+// ❌ 错误：自己拼接字符串生成ID
+const id = `msg_${Date.now()}_${Math.random()}`;
+
+// ❌ 错误：使用简单的时间戳
+const id = Date.now();
+
+// ❌ 错误：使用 UUID（字符串类型）
+import { v4 as uuidv4 } from 'uuid';
+const id = uuidv4();
+```
+
+### 正确示例
+
+```typescript
+import { generateSnowflakeId } from '@/utils/snowflake';
+
+// ✅ 正确：生成会话ID
+const sessionId = generateSnowflakeId();
+console.log(sessionId); // 输出：1729756800987654321 (number类型)
+
+// ✅ 正确：生成游戏ID
+const gameId = generateSnowflakeId();
+
+// ✅ 正确：传递给后端API
+await api.createGame({
+  sessionId: generateSnowflakeId(),
+  gameConfig: { /* ... */ }
+});
+```
+
+### 雪花算法优势
+
+1. **全局唯一** - 分布式环境下ID不会冲突
+2. **趋势递增** - 基于时间戳，保证ID有序
+3. **高性能** - 本地生成，无需网络请求
+4. **Long类型** - 64位整数，兼容后端数据库
+5. **包含时间信息** - 可从ID中提取创建时间
+
+### 注意事项
+
+⚠️ **重要提醒**：
+- JavaScript 的 `number` 类型可以安全表示最大 `2^53 - 1` 的整数
+- 雪花算法生成的是 64 位整数，在 JavaScript 中存储为 `number` 类型
+- 传递给后端时，后端应使用 `long` 类型（Java）或 `bigint` 类型（其他语言）
+- 前端和后端交互时，确保 ID 作为数字传输，不要转为字符串
+
+---
+
 ## 📝 代码注释规范
 
 ### 文件头注释

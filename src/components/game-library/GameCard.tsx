@@ -22,7 +22,7 @@ export const GameCard: React.FC<GameCardProps> = ({
   onDelete
 }) => {
   // 生成游戏简略图的背景色
-  const getThumbnailColor = (gameId: string) => {
+  const getThumbnailColor = (gameId: number) => {
     const colors = [
       'bg-gradient-to-br from-pink-400 to-purple-500',
       'bg-gradient-to-br from-blue-400 to-cyan-500',
@@ -33,7 +33,8 @@ export const GameCard: React.FC<GameCardProps> = ({
       'bg-gradient-to-br from-teal-400 to-blue-500',
       'bg-gradient-to-br from-amber-400 to-yellow-500',
     ];
-    const index = gameId.charCodeAt(0) % colors.length;
+    // 使用数字ID直接计算索引
+    const index = gameId % colors.length;
     return colors[index];
   };
 

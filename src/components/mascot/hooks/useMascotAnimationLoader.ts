@@ -40,7 +40,7 @@ export const useMascotAnimationLoader = () => {
 
       const imagesMap: Record<number, string> = {};
       let loadedCount = 0;
-      const totalFrames = animation.frames.length;
+      // const totalFrames = animation.frames.length; // 暂时未使用
       
       animation.frames.forEach((frame, index) => {
         const imageKey = Object.keys(mascotImages).find(key => key.includes(frame.path));
@@ -48,8 +48,6 @@ export const useMascotAnimationLoader = () => {
         if (imageKey) {
           imagesMap[index] = mascotImages[imageKey];
           loadedCount++;
-        } else {
-          console.warn(`[动画加载] 未找到: ${animKey} - ${frame.path}`);
         }
       });
       
@@ -61,7 +59,6 @@ export const useMascotAnimationLoader = () => {
       loadedImagesRef.current = newLoadedImages;
       setLoadedImages(newLoadedImages);
       
-      console.log(`[动画加载] ${animKey}: ${loadedCount}/${totalFrames} 帧`);
       resolve();
     });
   }, []);
@@ -78,27 +75,18 @@ export const useMascotAnimationLoader = () => {
     msg?: string,
     onComplete?: () => void
   ) => {
-    console.log(`[changeAnimation] 🎬 开始: ${animKey}`);
-    
     try {
       if (!ALL_ANIMATIONS[animKey]) {
-        console.warn(`[动画切换] ❌ 动画不存在: ${animKey}`);
         return;
       }
 
       // 如果动画未加载，先加载
       if (!loadedImagesRef.current[animKey]) {
-        console.log(`[changeAnimation] ⏳ 加载中: ${animKey}`);
         const hasRegistry = !!mascotResourceRegistry.getAnimationFrames(animKey);
         if (!hasRegistry) setIsLoadingAnimation(true);
         await preloadAnimation(animKey);
         if (!hasRegistry) setIsLoadingAnimation(false);
-        console.log(`[changeAnimation] ✅ 加载完成: ${animKey}`);
-      } else {
-        console.log(`[changeAnimation] ✅ 已加载: ${animKey}`);
       }
-      
-      console.log(`[动画切换] -> ${animKey}`);
       
       setCurrentAnimationKey(animKey);
       setCurrentFrame(0);
@@ -109,10 +97,8 @@ export const useMascotAnimationLoader = () => {
       if (onComplete) {
         setTimeout(onComplete, 50);
       }
-      
-      console.log(`[changeAnimation] ✨ 完成: ${animKey}`);
     } catch (error) {
-      console.error(`[changeAnimation] ❌ 错误:`, error);
+      // Error handling can be added here if needed
     }
   }, [preloadAnimation]);
 

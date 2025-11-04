@@ -9,6 +9,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { Monitor, Image, RotateCcw, Gamepad2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { generateSnowflakeId } from '@/utils/snowflake';
 
 export const FunctionButtons: React.FC = () => {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export const FunctionButtons: React.FC = () => {
     
     // 3. 如果有当前游戏，重新加载；否则运行新游戏
     if (currentGame) {
-      console.log('[游戏启动] 重新加载当前游戏:', currentGame.name);
+      console.log('[游戏启动] 重新加载当前游戏:', currentGame.config.title);
     } else {
       console.log('[游戏启动] 运行新游戏');
     }
@@ -42,7 +43,7 @@ export const FunctionButtons: React.FC = () => {
       navigate(`/play/${currentGame.config.id}?aspect=9:16`);
     } else {
       const defaultGame = {
-        id: 'demo-game-' + Date.now(),
+        id: generateSnowflakeId(), // 使用雪花算法生成游戏ID
         title: '演示游戏',
         description: '这是一个演示游戏，用于测试游戏运行功能',
         url: 'data:text/html,<html><body><h1>演示游戏</h1></body></html>',

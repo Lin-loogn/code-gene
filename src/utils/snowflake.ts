@@ -1,181 +1,110 @@
 /**
  * 雪花算法ID生成器
  * 单一职责：生成全局唯一的64位ID
- * 
- * ID结构（64位）：
- * - 1位：符号位（始终为0）
- * - 41位：时间戳（毫秒级，可用69年）
- * - 10位：机器ID（支持1024台机器）
- * - 12位：序列号（每毫秒可生成4096个ID）
  */
 
+/**
+ * 简化版雪花算法
+ * 格式：41位时间戳 + 10位机器ID + 12位序列号
+ */
 class SnowflakeIdGenerator {
-  // 起始时间戳（2024-01-01 00:00:00）
-  private readonly epoch = 1704067200000n;
+  private epoch = 1609459200000; // 2021-01-01 00:00:00
+  private workerIdBits = 10;
+  private sequenceBits = 12;
+  private maxWorkerId = -1 ^ (-1 << this.workerIdBits); // 1023
+  private maxSequence = -1 ^ (-1 << this.sequenceBits); // 4095
   
-  // 机器ID（10位，0-1023）
-  private readonly workerId: bigint;
+  private workerId: number;
+  private sequence = 0;
+  private lastTimestamp = -1;
   
-  // 序列号（12位，0-4095）
-  private sequence = 0n;
-  
-  // 上次生成ID的时间戳
-  private lastTimestamp = -1n;
-  
-  // 位移量
-  private readonly workerIdShift = 12n;
-  private readonly timestampShift = 22n;
-  
-  // 最大值
-  private readonly maxWorkerId = 1023n; // 2^10 - 1
-  private readonly maxSequence = 4095n; // 2^12 - 1
-
-  constructor(workerId?: number) {
-    // 如果没有指定workerId，使用随机数
-    if (workerId === undefined) {
-      this.workerId = BigInt(Math.floor(Math.random() * 1024));
-    } else {
-      if (workerId < 0 || workerId > 1023) {
-        throw new Error('workerId必须在0-1023之间');
-      }
-      this.workerId = BigInt(workerId);
+  constructor(workerId: number = 1) {
+    if (workerId > this.maxWorkerId || workerId < 0) {
+      throw new Error(`WorkerId must be between 0 and ${this.maxWorkerId}`);
     }
+    this.workerId = workerId;
   }
-
+  
   /**
    * 生成下一个ID
    */
-  nextId(): string {
-    let timestamp = BigInt(Date.now());
-
+  public nextId(): number {
+    let timestamp = this.getCurrentTimestamp();
+    
     // 时钟回拨检测
     if (timestamp < this.lastTimestamp) {
-      throw new Error('时钟回拨检测：系统时钟被调整到过去的时间');
+      throw new Error('Clock moved backwards. Refusing to generate id');
     }
-
-    // 同一毫秒内，序列号递增
+    
+    // 同一毫秒内，序列号自增
     if (timestamp === this.lastTimestamp) {
-      this.sequence = (this.sequence + 1n) & this.maxSequence;
+      this.sequence = (this.sequence + 1) & this.maxSequence;
       
       // 序列号溢出，等待下一毫秒
-      if (this.sequence === 0n) {
-        timestamp = this.waitNextMillis(timestamp);
+      if (this.sequence === 0) {
+        timestamp = this.waitNextMillis(this.lastTimestamp);
       }
     } else {
       // 不同毫秒，序列号重置
-      this.sequence = 0n;
+      this.sequence = 0;
     }
-
+    
     this.lastTimestamp = timestamp;
-
+    
     // 组装ID
     const id = 
-      ((timestamp - this.epoch) << this.timestampShift) |
-      (this.workerId << this.workerIdShift) |
+      ((timestamp - this.epoch) << (this.workerIdBits + this.sequenceBits)) |
+      (this.workerId << this.sequenceBits) |
       this.sequence;
-
-    // 返回字符串格式（避免JavaScript Number精度问题）
-    return id.toString();
+    
+    return id;
   }
-
+  
+  /**
+   * 获取当前时间戳
+   */
+  private getCurrentTimestamp(): number {
+    return Date.now();
+  }
+  
   /**
    * 等待下一毫秒
    */
-  private waitNextMillis(lastTimestamp: bigint): bigint {
-    let timestamp = BigInt(Date.now());
+  private waitNextMillis(lastTimestamp: number): number {
+    let timestamp = this.getCurrentTimestamp();
     while (timestamp <= lastTimestamp) {
-      timestamp = BigInt(Date.now());
+      timestamp = this.getCurrentTimestamp();
     }
     return timestamp;
   }
-
-  /**
-   * 解析ID，获取时间戳
-   */
-  parseTimestamp(id: string): number {
-    const bigId = BigInt(id);
-    const timestamp = (bigId >> this.timestampShift) + this.epoch;
-    return Number(timestamp);
-  }
-
-  /**
-   * 解析ID，获取机器ID
-   */
-  parseWorkerId(id: string): number {
-    const bigId = BigInt(id);
-    const workerId = (bigId >> this.workerIdShift) & this.maxWorkerId;
-    return Number(workerId);
-  }
-
-  /**
-   * 解析ID，获取序列号
-   */
-  parseSequence(id: string): number {
-    const bigId = BigInt(id);
-    const sequence = bigId & this.maxSequence;
-    return Number(sequence);
-  }
-
-  /**
-   * 解析ID，获取完整信息
-   */
-  parseId(id: string): {
-    timestamp: number;
-    workerId: number;
-    sequence: number;
-    date: string;
-  } {
-    const timestamp = this.parseTimestamp(id);
-    const workerId = this.parseWorkerId(id);
-    const sequence = this.parseSequence(id);
-    const date = new Date(timestamp).toISOString();
-
-    return {
-      timestamp,
-      workerId,
-      sequence,
-      date
-    };
-  }
 }
 
-// 创建全局单例
-let globalSnowflake: SnowflakeIdGenerator | null = null;
+// 创建默认实例（workerId=1）
+const defaultGenerator = new SnowflakeIdGenerator(1);
 
 /**
- * 初始化雪花算法生成器
- * @param workerId 机器ID（0-1023），不传则随机生成
+ * 生成雪花算法ID
  */
-export const initSnowflake = (workerId?: number) => {
-  globalSnowflake = new SnowflakeIdGenerator(workerId);
-};
+export function generateSnowflakeId(): number {
+  return defaultGenerator.nextId();
+}
 
 /**
- * 生成雪花ID
- * @returns 雪花ID（字符串格式）
+ * 生成字符串格式的雪花ID
  */
-export const generateSnowflakeId = (): string => {
-  if (!globalSnowflake) {
-    // 如果没有初始化，使用随机workerId自动初始化
-    initSnowflake();
-  }
-  return globalSnowflake!.nextId();
-};
+export function generateSnowflakeIdString(): string {
+  return defaultGenerator.nextId().toString();
+}
 
 /**
- * 解析雪花ID
- * @param id 雪花ID
+ * 简化版：使用时间戳 + 随机数（用于前端场景）
  */
-export const parseSnowflakeId = (id: string) => {
-  if (!globalSnowflake) {
-    initSnowflake();
-  }
-  return globalSnowflake!.parseId(id);
+export function generateSimpleId(): number {
+  return Date.now() * 1000 + Math.floor(Math.random() * 1000);
+}
+
+export default {
+  generateSnowflakeId,
+  generateSnowflakeIdString,
+  generateSimpleId,
 };
-
-// 导出类（供高级用户自定义使用）
-export { SnowflakeIdGenerator };
-
-
-
-

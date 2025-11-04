@@ -4,8 +4,6 @@
  */
 import { useState, useRef, useCallback } from 'react';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
-import { getRandomDialogue } from '@/utils/mascotDialogues';
-import type { Scene } from '../types';
 
 export interface Position {
   x: number;
@@ -13,7 +11,6 @@ export interface Position {
 }
 
 interface UseMascotInteractionProps {
-  scene: Scene;
   initialPosition?: Position;
   onPositionChange?: (position: Position) => void;
   onDragStart?: () => void;
@@ -22,7 +19,6 @@ interface UseMascotInteractionProps {
 }
 
 export const useMascotInteraction = ({
-  scene,
   initialPosition,
   onPositionChange,
   onDragStart,
@@ -71,8 +67,6 @@ export const useMascotInteraction = ({
     // 从 store 获取最新的状态，而不是从闭包
     const currentState = useMascotAnimationStore.getState().currentState;
     
-    console.log('[拖动] handleMouseUp 触发', { currentState, isDragging: isDraggingRef.current });
-    
     // 清除拖动检测定时器
     if (dragCheckTimerRef.current) {
       clearTimeout(dragCheckTimerRef.current);
@@ -90,14 +84,10 @@ export const useMascotInteraction = ({
     
     // 如果在拖动状态，切换到拖动结束状态
     if (wasDragging) {
-      console.log('[拖动结束] 切换到 dragged 状态 - 当前状态:', currentState);
       setAnimationState('dragged');
-      console.log('[拖动结束] 设置dragged状态后 - 新状态:', useMascotAnimationStore.getState().currentState);
       // 落地后立刻说一次，并标记为外部触发
       speakOnceForState('dragged');
       lastExternalSpokenStateRef.current = 'dragged';
-    } else {
-      console.log('[拖动结束] 未达到0.3秒，不是拖动状态 - 当前状态:', currentState);
     }
     
     onDragEnd?.();
@@ -128,14 +118,10 @@ export const useMascotInteraction = ({
     // 0.3秒后如果还在拖动，进入拖动状态
     dragCheckTimerRef.current = setTimeout(() => {
       if (isDraggingRef.current) {
-        console.log('[拖动检测] 进入拖动状态 - 当前状态:', useMascotAnimationStore.getState().currentState);
         setAnimationState('dragging');
-        console.log('[拖动检测] 设置拖动状态后 - 新状态:', useMascotAnimationStore.getState().currentState);
         // 进入拖起后立刻说一次，并标记为外部触发
         speakOnceForState('dragging');
         lastExternalSpokenStateRef.current = 'dragging';
-      } else {
-        console.log('[拖动检测] 0.3秒后已不在拖动状态');
       }
     }, 300);
     
@@ -156,10 +142,7 @@ export const useMascotInteraction = ({
       return;
     }
     
-    console.log('[单击交互] 强制触发');
-    
     // 强制切换到 click 状态（状态切换时会自动更新对话）
-    console.log('[单击交互] 强制切换到 click 状态');
     forceSetState('click');
     speakOnceForState('click');
   }, [hasMoved, forceSetState, speakOnceForState]);

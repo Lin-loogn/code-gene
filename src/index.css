@@ -1,130 +1,76 @@
 /**
- * 全局样式
- * 包含 Tailwind CSS 和自定义样式
+ * 全局样式入口
+ * 位置：src/index.css
+ * 用途：Tailwind 基础指令、全局公共样式、导入各组件模块样式、基础样式重置
  */
+
+/* ==================== Tailwind CSS 基础指令 ==================== */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* 自定义滚动条 - 简洁现代风格 */
-@layer utilities {
-  /* 应用到所有滚动容器 */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: theme('colors.primary.300') theme('colors.neutral.100');
-  }
+/* ==================== 导入各组件模块样式 ==================== */
+@import './components/chat/index.css';
+@import './components/chat/messages/index.css';
 
-  *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
+/* ==================== 全局滚动条样式 ==================== */
 
-  *::-webkit-scrollbar-track {
-    @apply bg-transparent;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    @apply bg-neutral-300 rounded-full hover:bg-neutral-400;
-  }
-
-  /* 隐藏滚动条但保持滚动功能 */
-  .scrollbar-hide {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
-  }
+/* 全局滚动条样式 - 简洁现代风格 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.primary.300') theme('colors.neutral.100');
 }
 
-/* 动画 */
-@layer utilities {
-  /* 淡入动画 */
-  .animate-fade-in {
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  /* 弹入动画 */
-  .animate-bounce-in {
-    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes bounceIn {
-    0% {
-      opacity: 0;
-      transform: scale(0.3) translateY(-50px);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.1) translateY(-10px);
-    }
-    70% {
-      transform: scale(0.95) translateY(0px);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) translateY(0px);
-    }
-  }
-
-  /* 延迟动画 */
-  .delay-100 {
-    animation-delay: 0.1s;
-  }
-
-  .delay-200 {
-    animation-delay: 0.2s;
-  }
-
-  .delay-500 {
-    animation-delay: 0.5s;
-  }
-
-  .delay-1000 {
-    animation-delay: 1s;
-  }
-
-  .delay-2000 {
-    animation-delay: 2s;
-  }
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* 基础样式重置 */
-@layer base {
-  body {
-    @apply font-kids antialiased bg-light text-dark;
-  }
-
-  /* 选中高亮 */
-  ::selection {
-    @apply bg-secondary-200 text-dark;
-  }
-
-  /* 按钮基础样式 */
-  button {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
-  }
-
-  /* 输入框基础样式 */
-  input,
-  textarea {
-    @apply focus:outline-none;
-  }
+*::-webkit-scrollbar-track {
+  @apply bg-transparent;
 }
 
-/* 组件样式 */
+*::-webkit-scrollbar-thumb {
+  @apply bg-neutral-300 rounded-full hover:bg-neutral-400;
+}
+
+/* 隐藏滚动条但保持滚动功能 */
+.scrollbar-hide {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* 首页专用滚动条样式 */
+.homepage-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.homepage-scrollbar::-webkit-scrollbar-track {
+  @apply bg-sky-50/50 rounded-full;
+}
+
+.homepage-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-gradient-to-b from-sky-300 to-cyan-400 rounded-full shadow-sm;
+  transition: all 0.2s ease;
+}
+
+.homepage-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply from-sky-400 to-cyan-500;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+}
+
+/* Firefox滚动条 */
+.homepage-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.sky.300') theme('colors.sky.50');
+}
+
+/* ==================== 通用按钮和卡片样式 ==================== */
+
 @layer components {
   /* 主按钮 */
   .btn-primary {
@@ -152,37 +98,33 @@
   }
 }
 
+/* ==================== 基础样式重置 ==================== */
+
+@layer base {
+  body {
+    @apply font-kids antialiased bg-light text-dark;
+  }
+
+  /* 选中高亮 */
+  ::selection {
+    @apply bg-secondary-200 text-dark;
+  }
+
+  /* 按钮基础样式 */
+  button {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+  }
+
+  /* 输入框基础样式 */
+  input,
+  textarea {
+    @apply focus:outline-none;
+  }
+}
+
 /* 确保全屏 */
 html,
 body,
 #root {
   @apply w-full h-full m-0 p-0;
 }
-
-/* 首页专用滚动条样式 */
-@layer utilities {
-  .homepage-scrollbar::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .homepage-scrollbar::-webkit-scrollbar-track {
-    @apply bg-sky-50/50 rounded-full;
-  }
-
-  .homepage-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-gradient-to-b from-sky-300 to-cyan-400 rounded-full shadow-sm;
-    transition: all 0.2s ease;
-  }
-
-  .homepage-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply from-sky-400 to-cyan-500;
-    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
-  }
-
-  /* Firefox滚动条 */
-  .homepage-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: theme('colors.sky.300') theme('colors.sky.50');
-  }
-}
-

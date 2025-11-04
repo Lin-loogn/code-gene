@@ -1,0 +1,40 @@
+/**
+ * 消息气泡样式
+ * 位置：src/components/chat/messages/index.css
+ * 用途：消息气泡组件的专用样式
+ */
+
+/* CompleteBubble 彩屑动画 */
+.confetti-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  border-radius: 2px;
+  opacity: 0;
+  animation: confettiFall 0.6s ease-out forwards;
+}
+
+.confetti-particle:nth-child(2n) {
+  background: linear-gradient(135deg, #34d399, #10b981);
+}
+
+.confetti-particle:nth-child(3n) {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+
+.confetti-particle:nth-child(4n) {
+  background: linear-gradient(135deg, #f472b6, #ec4899);
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(40px) rotate(180deg);
+    opacity: 0;
+  }
+}
+

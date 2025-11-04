@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useUIStore } from '@/store/useUIStore';
 import { GameWebView, GameWebViewRef } from './GameWebView';
 import animeSkyBackground from '../../assets/images/bg01.jpeg';
@@ -11,7 +11,7 @@ export interface GameDisplayRef {
   reloadGame: () => void;
 }
 
-export const GameDisplay = forwardRef<GameDisplayRef, GameDisplayProps>((props, ref) => {
+export const GameDisplay = forwardRef<GameDisplayRef, GameDisplayProps>((_props, ref) => {
   const { gameAspectRatio } = useUIStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const gameWebViewRef = useRef<GameWebViewRef>(null);

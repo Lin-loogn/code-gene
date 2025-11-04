@@ -17,7 +17,7 @@ interface GameStore {
   clearCurrentGame: () => void;
   
   // 扩展点：未来可能需要的操作
-  loadGameFromHistory: (gameId: string) => void;
+  loadGameFromHistory: (gameId: number) => void;
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -56,7 +56,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ currentGame: null });
   },
   
-  loadGameFromHistory: (gameId: string) => {
+  loadGameFromHistory: (gameId: number) => {
     const { gameHistory } = get();
     const game = gameHistory.find(g => g.id === gameId);
     if (game) {

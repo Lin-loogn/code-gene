@@ -32,7 +32,7 @@ export const GamePlayPage: React.FC = () => {
   const {
     currentGame,
     controls,
-    currentDialogue,
+    // currentDialogue,  // 暂时未使用
     setCurrentGame,
     setGameState,
     togglePause,
@@ -52,8 +52,9 @@ export const GamePlayPage: React.FC = () => {
       return;
     }
     
-    // 从历史记录中查找游戏 - 需要从GameConfig转换
-    const gameConfig = gameHistory.find((g) => g.id === gameId);
+    // 从历史记录中查找游戏 - gameId从路由参数来是string，需要转换成number比较
+    const numericGameId = parseInt(gameId, 10);
+    const gameConfig = gameHistory.find((g) => g.id === numericGameId);
     if (gameConfig) {
       // 转换为GameLibraryItem格式
       const game = {

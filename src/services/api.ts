@@ -95,15 +95,14 @@ apiClient.interceptors.response.use(
  * 流式对话生成游戏
  * @param sessionId - 会话ID（前端使用雪花算法生成）
  * @param params - 聊天请求参数
- * @param _onEvent - SSE 事件回调（待实现）
+ * @param onEvent - SSE 事件回调
  * @returns Promise<void>
  */
 export const streamChat = async (
   sessionId: number,
   params: ChatRequestParams,
-  _onEvent: (event: string, data: any) => void
+  onEvent: (event: string, data: any) => void
 ): Promise<void> => {
-  // TODO: 实现 SSE 流式请求逻辑
   const url = `${API_CONFIG.baseURL}/api/chat/${sessionId}`;
   
   // 构建 FormData（支持文件上传）
@@ -128,8 +127,96 @@ export const streamChat = async (
     });
   }
   
-  // TODO: 使用 EventSource 或 fetch 实现 SSE 流式请求
-  console.log('streamChat 接口待实现:', { url, formData });
+  // 使用 fetch 实现 SSE 流式请求
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        // 注意：不要设置 Content-Type，让浏览器自动设置（FormData会自动设置boundary）
+        'Accept': 'text/event-stream',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    if (!response.body) {
+      throw new Error('Response body is null');
+    }
+    
+    // 读取流式响应
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    
+    while (true) {
+      const { done, value } = await reader.read();
+      
+      if (done) {
+        break;
+      }
+      
+      // 将新数据添加到缓冲区
+      buffer += decoder.decode(value, { stream: true });
+      
+      // 按行分割数据
+      const lines = buffer.split('\n');
+      
+      // 保留最后一个不完整的行
+      buffer = lines.pop() || '';
+      
+      // 解析 SSE 消息
+      let currentEvent = '';
+      let currentData = '';
+      
+      for (const line of lines) {
+        // 跳过空行
+        if (line.trim() === '') {
+          // 空行表示一条消息结束
+          if (currentEvent && currentData) {
+            try {
+              const parsedData = JSON.parse(currentData);
+              onEvent(currentEvent, parsedData);
+            } catch (error) {
+              console.error('Failed to parse SSE data:', error, currentData);
+            }
+            currentEvent = '';
+            currentData = '';
+          }
+          continue;
+        }
+        
+        // 解析 event: 行
+        if (line.startsWith('event:')) {
+          currentEvent = line.substring(6).trim();
+        }
+        
+        // 解析 data: 行
+        if (line.startsWith('data:')) {
+          const dataLine = line.substring(5).trim();
+          currentData += dataLine;
+        }
+      }
+    }
+    
+    // 处理缓冲区中剩余的数据
+    if (buffer.trim()) {
+      console.warn('Remaining buffer data:', buffer);
+    }
+    
+  } catch (error) {
+    console.error('StreamChat error:', error);
+    
+    // 触发错误事件
+    onEvent('error', {
+      error: error instanceof Error ? error.message : '未知错误',
+      code: 9999,
+    });
+    
+    throw error;
+  }
 };
 
 // ==================== 素材管理接口 ====================

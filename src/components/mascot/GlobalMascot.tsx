@@ -19,6 +19,8 @@ const ROUTE_TO_SCENE: Record<string, Scene> = {
 };
 
 // 各场景的默认位置（考虑吉祥物大小 256x256）
+// 暂时未使用，保留供将来参考
+/*
 const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
   home: { 
     x: typeof window !== 'undefined' ? window.innerWidth / 2 - 128 : 500, 
@@ -61,6 +63,7 @@ const SCENE_POSITIONS: Record<Scene, { x: number; y: number }> = {
     y: typeof window !== 'undefined' ? (window.innerHeight / 2) - 128 : 0
   },
 };
+*/
 
 export const GlobalMascot: React.FC = () => {
   const location = useLocation();
@@ -68,7 +71,7 @@ export const GlobalMascot: React.FC = () => {
   const { gameAspectRatio } = useUIStore();
   
   // 游戏开发页面的特殊状态
-  const [focusedPanel, setFocusedPanel] = useState<'chat' | 'game'>('chat');
+  const [, setFocusedPanel] = useState<'chat' | 'game'>('chat');
   const [isDragging, setIsDragging] = useState(false);
   const lastFocusedPanelRef = useRef<'chat' | 'game'>('chat');
   const isInitializedRef = useRef<boolean>(false);

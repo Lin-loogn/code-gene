@@ -41,11 +41,8 @@ export const GameAssets: React.FC = () => {
     setError(null);
     
     try {
-      // 将字符串ID转换为数字（如果API需要数字类型的gameId）
-      const gameId = parseInt(currentGame.config.id, 10);
-      if (isNaN(gameId)) {
-        throw new Error('无效的游戏ID');
-      }
+      // currentGame.config.id 现在已经是 number 类型
+      const gameId = currentGame.config.id;
       
       const response = await gameApi.getGameAssets(gameId);
       if (response.success && response.data) {

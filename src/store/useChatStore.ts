@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import { ChatMessage } from '@/types';
+import { generateSnowflakeId } from '@/utils/snowflake';
 
 interface ChatStore {
   // 状态
@@ -14,6 +15,7 @@ interface ChatStore {
   // 操作
   addMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
   updateMessage: (id: string, updates: Partial<ChatMessage>) => void;
+  updateOrAddMessage: (messageId: string, message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
   clearMessages: () => void;
   setLoading: (loading: boolean) => void;
   setConversationId: (id: string) => void;
@@ -30,7 +32,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   addMessage: (message) => {
     const newMessage: ChatMessage = {
       ...message,
-      id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `msg_${generateSnowflakeId()}`, // 使用雪花算法生成唯一ID
       timestamp: Date.now(),
       status: message.status || 'success',
     };
@@ -46,6 +48,34 @@ export const useChatStore = create<ChatStore>((set, get) => ({
         msg.id === id ? { ...msg, ...updates } : msg
       ),
     }));
+  },
+  
+  // 根据 messageId 更新或添加消息（用于SSE增量更新）
+  updateOrAddMessage: (messageId, message) => {
+    const existingMessage = get().messages.find((msg) => msg.id === messageId);
+    
+    if (existingMessage) {
+      // 更新已有消息
+      set((state) => ({
+        messages: state.messages.map((msg) =>
+          msg.id === messageId 
+            ? { ...msg, ...message, timestamp: Date.now() } 
+            : msg
+        ),
+      }));
+    } else {
+      // 添加新消息
+      const newMessage: ChatMessage = {
+        ...message,
+        id: messageId,
+        timestamp: Date.now(),
+        status: message.status || 'success',
+      };
+      
+      set((state) => ({
+        messages: [...state.messages, newMessage],
+      }));
+    }
   },
   
   clearMessages: () => {

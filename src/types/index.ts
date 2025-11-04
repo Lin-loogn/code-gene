@@ -7,13 +7,26 @@ export type MessageRole = 'user' | 'assistant' | 'system';
 /** 消息状态 */
 export type MessageStatus = 'sending' | 'success' | 'error';
 
+/** SSE事件类型（用于消息展示） */
+export type ChatMessageEventType = 
+  | 'user'          // 用户消息
+  | 'thinking'      // AI思考
+  | 'generating'    // 生成中
+  | 'message'       // AI说明
+  | 'code_block'    // 代码片段
+  | 'complete'      // 完成
+  | 'error';        // 错误
+
 /** 聊天消息接口 */
 export interface ChatMessage {
   id: string;
   role: MessageRole;
+  eventType?: ChatMessageEventType; // SSE事件类型
   content: string;
   timestamp: number;
   status?: MessageStatus;
+  progress?: number; // 进度（0-100），用于显示AI生成进度
+  roundId?: string; // 回合ID，用于分组
   // 扩展字段：未来可能需要附加数据
   metadata?: Record<string, any>;
 }
@@ -25,7 +38,7 @@ export type GameStatus = 'idle' | 'loading' | 'running' | 'paused' | 'error';
 
 /** 游戏配置接口 */
 export interface GameConfig {
-  id: string;
+  id: number;        // 使用雪花算法生成的 long 类型 ID
   title: string;
   description?: string;
   code: string; // 游戏的JS/TS代码
@@ -114,7 +127,7 @@ export type GameLibraryType = 'my' | 'system'; // 我的游戏 | 系统游戏
 
 /** 游戏库游戏信息 */
 export interface GameLibraryItem {
-  id: string;
+  id: number;        // 使用雪花算法生成的 long 类型 ID
   name: string;
   thumbnail: string; // 简略图URL或颜色
   description?: string;

@@ -2,7 +2,7 @@
  * 游戏WebView组件
  * 单一职责：封装iframe元素，提供游戏显示功能
  */
-import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { useGameStore } from '@/store/useGameStore';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';

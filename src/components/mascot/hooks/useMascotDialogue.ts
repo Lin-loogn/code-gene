@@ -32,7 +32,6 @@ export const useMascotDialogue = ({ scene }: UseMascotDialogueProps) => {
     setMessage(text);
     if (messageHideTimeoutRef.current) clearTimeout(messageHideTimeoutRef.current);
     messageHideTimeoutRef.current = setTimeout(() => setMessage(''), 3000);
-    console.log(`[状态对话] ${stateKey} 状态说话: ${text}`);
   }, [scene]);
 
   /**
@@ -55,22 +54,14 @@ export const useMascotDialogue = ({ scene }: UseMascotDialogueProps) => {
   // 监听状态变化，管理对话
   useEffect(() => {
     if (!isInitializedRef.current) {
-      console.log('[对话管理] 未初始化，跳过');
       return;
     }
     
     const config = getCurrentConfig();
     const stateChanged = previousStateRef.current !== animationState;
     
-    console.log('[对话管理] 检查状态变化', { 
-      previous: previousStateRef.current, 
-      current: animationState, 
-      changed: stateChanged 
-    });
-    
     if (!stateChanged) return;
     
-    console.log(`[对话状态切换] ${previousStateRef.current} -> ${animationState}`, config);
     previousStateRef.current = animationState;
     
     // 状态切换时更新对话内容（仅调度，不总是立刻说话）

@@ -16,11 +16,11 @@ export const GameSelectePage: React.FC = () => {
     system: 0
   });
 
-  // 预制的游戏数据
+  // 预制的游戏数据（使用简单数字ID）
   const allGames: GameLibraryItem[] = [
     // 我的游戏 - 11个
     {
-      id: '1',
+      id: 1,
       name: '超级跳跃冒险',
       thumbnail: 'gradient-pink',
       description: '一个有趣的跳跃游戏',
@@ -29,7 +29,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 3600000,
     },
     {
-      id: '2',
+      id: 2,
       name: '太空射击',
       thumbnail: 'gradient-blue',
       description: '在太空中射击敌人',
@@ -38,7 +38,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 7200000,
     },
     {
-      id: '3',
+      id: 3,
       name: '迷宫探险',
       thumbnail: 'gradient-green',
       description: '找到迷宫的出口',
@@ -47,7 +47,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 10800000,
     },
     {
-      id: '4',
+      id: 4,
       name: '数字拼图',
       thumbnail: 'gradient-yellow',
       description: '挑战你的逻辑思维',
@@ -56,7 +56,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 14400000,
     },
     {
-      id: '5',
+      id: 5,
       name: '颜色匹配',
       thumbnail: 'gradient-red',
       description: '匹配相同颜色的方块',
@@ -65,7 +65,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 18000000,
     },
     {
-      id: '6',
+      id: 6,
       name: '水果忍者',
       thumbnail: 'gradient-purple',
       description: '切水果的爽快游戏',
@@ -74,7 +74,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 21600000,
     },
     {
-      id: '7',
+      id: 7,
       name: '弹珠台',
       thumbnail: 'gradient-indigo',
       description: '经典的弹珠游戏',
@@ -83,7 +83,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 25200000,
     },
     {
-      id: '8',
+      id: 8,
       name: '飞行小鸟',
       thumbnail: 'gradient-teal',
       description: '控制小鸟避开障碍',
@@ -92,7 +92,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 28800000,
     },
     {
-      id: '9',
+      id: 9,
       name: '连连看',
       thumbnail: 'gradient-amber',
       description: '连接相同的图案',
@@ -101,7 +101,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 32400000,
     },
     {
-      id: '10',
+      id: 10,
       name: '记忆翻牌',
       thumbnail: 'gradient-orange',
       description: '翻牌配对记忆游戏',
@@ -110,7 +110,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 36000000,
     },
     {
-      id: '11',
+      id: 11,
       name: '数字华容道',
       thumbnail: 'gradient-rose',
       description: '滑动数字拼图游戏',
@@ -120,7 +120,7 @@ export const GameSelectePage: React.FC = () => {
     },
     // 系统游戏 - 10个
     {
-      id: '12',
+      id: 12,
       name: '经典贪吃蛇',
       thumbnail: 'gradient-purple',
       description: '经典的游戏模板',
@@ -129,7 +129,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 43200000,
     },
     {
-      id: '13',
+      id: 13,
       name: '俄罗斯方块',
       thumbnail: 'gradient-indigo',
       description: '经典的方块游戏',
@@ -138,7 +138,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 46800000,
     },
     {
-      id: '14',
+      id: 14,
       name: '打砖块',
       thumbnail: 'gradient-teal',
       description: '用球拍击打砖块',
@@ -147,7 +147,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 50400000,
     },
     {
-      id: '15',
+      id: 15,
       name: '平台跳跃',
       thumbnail: 'gradient-amber',
       description: '跳跃平台收集金币',
@@ -156,7 +156,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 54000000,
     },
     {
-      id: '16',
+      id: 16,
       name: '赛车游戏',
       thumbnail: 'gradient-orange',
       description: '驾驶赛车避开障碍',
@@ -165,7 +165,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 57600000,
     },
     {
-      id: '17',
+      id: 17,
       name: '消除游戏',
       thumbnail: 'gradient-rose',
       description: '消除三个相同的方块',
@@ -174,7 +174,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 61200000,
     },
     {
-      id: '18',
+      id: 18,
       name: '飞机大战',
       thumbnail: 'gradient-slate',
       description: '驾驶飞机消灭敌机',
@@ -183,7 +183,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 64800000,
     },
     {
-      id: '19',
+      id: 19,
       name: '塔防游戏',
       thumbnail: 'gradient-emerald',
       description: '建造防御塔阻止敌人',
@@ -192,7 +192,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 68400000,
     },
     {
-      id: '20',
+      id: 20,
       name: '益智拼图',
       thumbnail: 'gradient-violet',
       description: '移动方块完成拼图',
@@ -201,7 +201,7 @@ export const GameSelectePage: React.FC = () => {
       updatedAt: Date.now() - 72000000,
     },
     {
-      id: '21',
+      id: 21,
       name: '音乐节拍',
       thumbnail: 'gradient-fuchsia',
       description: '跟着音乐节拍点击',

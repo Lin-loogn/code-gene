@@ -13,7 +13,8 @@ export { MascotAnimationRenderer } from './MascotAnimationRenderer';
 export * from './hooks';
 
 // 导出类型
-export type { Scene, AnimationConfig, AnimationFrame } from './types';
+export type { Scene } from './types';
+export type { AnimationConfig, AnimationFrame } from './animations';
 
 // 导出动画配置
 export { ALL_ANIMATIONS, IDLE_ANIMATION_KEYS } from './animations';

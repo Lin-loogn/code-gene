@@ -78,29 +78,37 @@ export type SSEEventType =
 
 /** thinking 事件数据 */
 export interface ThinkingEventData {
+  id: string;           // 消息ID，用于增量更新
   content: string;
+  progress: number;     // 整体进度 0-100
 }
 
 /** generating 事件数据 */
 export interface GeneratingEventData {
+  id: string;           // 消息ID
   content: string;
-  progress: number; // 0-100
+  progress: number;     // 整体进度 0-100
 }
 
 /** code_block 事件数据（预留字段） */
 export interface CodeBlockEventData {
+  id: string;           // 消息ID
   language: string;
   code: string;
   description: string;
+  progress: number;     // 整体进度 0-100
 }
 
 /** message 事件数据 */
 export interface MessageEventData {
+  id: string;           // 消息ID
   content: string;
+  progress: number;     // 整体进度 0-100
 }
 
 /** complete 事件数据 */
 export interface CompleteEventData {
+  content: string;        // AI完成提示消息
   gameId: number;
   sessionId: number;
   htmlUrl: string;
@@ -110,12 +118,16 @@ export interface CompleteEventData {
   description: string;
   orientation: GameOrientation;
   createdAt: number;
+  progress: number;       // 固定为 100，表示完成
+  // 注意：complete 事件不需要 id，因为不需要增量更新
 }
 
 /** error 事件数据 */
 export interface ErrorEventData {
+  id: string;           // 消息ID
   error: string;
   code: number;
+  progress: number;     // 错误发生时的进度
 }
 
 /** SSE 事件数据联合类型 */

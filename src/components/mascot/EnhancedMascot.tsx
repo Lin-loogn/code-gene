@@ -67,7 +67,7 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
     currentAnimation,
     initializeAnimation,
     cleanup: cleanupAnimation,
-  } = useMascotAnimation({ scene, changeAnimation, loadedImagesRef });
+  } = useMascotAnimation({ changeAnimation, loadedImagesRef });
 
   // ========== 交互处理Hook ==========
   const {
@@ -79,7 +79,6 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
     handleClick,
     cleanup: cleanupInteraction,
   } = useMascotInteraction({
-    scene,
     initialPosition,
     onPositionChange,
     onDragStart,
@@ -125,12 +124,10 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
   useEffect(() => {
     // 如果已经初始化过，跳过
     if (isInitializedRef.current) {
-      console.log('[EnhancedMascot] 已初始化，跳过重复初始化');
       return;
     }
     
     const initialize = async () => {
-      console.log('[EnhancedMascot] 开始初始化');
       
       // 设置初始欢迎语
       setInitialMessage();
@@ -174,15 +171,11 @@ export const EnhancedMascot: React.FC<EnhancedMascotProps> = ({
       
       // 后台加载其他动画（不影响当前播放）
       Promise.all(priorityAnimations.map(key => preloadAnimation(key))).then(() => {
-        console.log('[动画系统] 优先动画加载完成');
-        
         // 继续加载其他动画
         const otherAnimations = Object.keys(loadedImagesRef.current).filter(
           key => !priorityAnimations.includes(key)
         );
-        Promise.all(otherAnimations.map(key => preloadAnimation(key))).then(() => {
-          console.log('[动画系统] 所有动画加载完成');
-        });
+        Promise.all(otherAnimations.map(key => preloadAnimation(key)));
       });
     };
 
