@@ -17,6 +17,7 @@ export default defineConfig({
       '@hooks': path.resolve(__dirname, './src/hooks'),
       '@store': path.resolve(__dirname, './src/store'),
       '@assets': path.resolve(__dirname, './src/assets'),
+      '@shared': path.resolve(__dirname, './shared'),
     },
   },
   base: './', // Electron 需要相对路径

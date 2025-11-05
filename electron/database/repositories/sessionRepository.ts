@@ -3,7 +3,7 @@
  * 单一职责：封装会话和消息表的数据库操作
  */
 import { getDatabase } from '../connection';
-import type { Session, Message, CreateSessionInput, CreateMessageInput } from '../models/Session';
+import type { Session, Message, CreateSessionInput, CreateMessageInput } from '../models/session';
 import logger from '../../utils/logger';
 
 export class SessionRepository {
@@ -182,6 +182,9 @@ export class SessionRepository {
     };
   }
 }
+
+
+
 
 
 

@@ -2,7 +2,7 @@
  * Mock API 服务
  * 单一职责：提供假数据用于前端测试（后端未就绪时使用）
  */
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '@shared/utils/snowflake';
 import type {
   ChatRequestParams,
   SSEEventType,

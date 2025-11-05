@@ -2,12 +2,12 @@
  * 游戏管理服务
  * 单一职责：游戏的业务逻辑（CRUD、版本管理、文件操作）
  */
-import { GameRepository } from '../database/repositories/GameRepository';
+import { GameRepository } from '../database/repositories/gameRepository';
 import { FileService } from './fileService';
 import { getLocalServer } from './localServerService';
 import { generateSnowflakeId } from '../../shared/utils/snowflake';
 import logger from '../utils/logger';
-import type { Game, CreateGameInput, UpdateGameInput } from '../database/models/Game';
+import type { Game, CreateGameInput, UpdateGameInput } from '../database/models/game';
 
 export interface CreateGameParams {
   userId: number;
@@ -233,6 +233,9 @@ export class GameService {
     return this.gameRepository.getVersions(gameId);
   }
 }
+
+
+
 
 
 

@@ -45,3 +45,30 @@ src/assets/mascot/
 
 # Mascot animation assets
 src/assets/mascot/
+
+# 测试文件（临时）
+test-electron.cjs
+test-api.js
+
+# SQLite 数据库文件（本地开发）
+*.db
+*.db-shm
+*.db-wal
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# 编辑器
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+.cache/

@@ -39,9 +39,22 @@ function startElectron() {
   
   console.log(`Electron 路径: ${electronPath}`);
   
+  // 检查是否需要使用 xvfb-run（Linux 无图形界面环境）
+  const needsXvfb = process.platform === 'linux' && !process.env.DISPLAY;
+  
+  let command, args;
+  if (needsXvfb) {
+    console.log('📺 检测到无图形界面环境，使用 xvfb-run');
+    command = 'xvfb-run';
+    args = ['-a', '--server-args=-screen 0 1920x1080x24', electronPath, '.'];
+  } else {
+    command = electronPath;
+    args = ['.'];
+  }
+  
   const electronProcess = spawn(
-    electronPath,
-    ['.'],
+    command,
+    args,
     {
       stdio: 'inherit',
       shell: process.platform === 'win32', // Windows 需要 shell

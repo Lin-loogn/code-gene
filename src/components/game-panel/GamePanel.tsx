@@ -9,7 +9,7 @@ import * as Icons from 'lucide-react';
 import { RotateCcw, Gamepad2 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '@shared/utils/snowflake';
 
 export const GamePanel: React.FC = () => {
   const navigate = useNavigate();

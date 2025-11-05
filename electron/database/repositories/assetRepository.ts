@@ -3,7 +3,7 @@
  * 单一职责：封装素材表的数据库操作
  */
 import { getDatabase } from '../connection';
-import type { Asset, CreateAssetInput } from '../models/Asset';
+import type { Asset, CreateAssetInput } from '../models/asset';
 import logger from '../../utils/logger';
 
 export class AssetRepository {
@@ -157,6 +157,9 @@ export class AssetRepository {
     };
   }
 }
+
+
+
 
 
 

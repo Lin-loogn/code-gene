@@ -13,14 +13,10 @@ import { useGameStore } from '@/store/useGameStore';
 import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { gameApi, mockApi } from '@/services';
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '@shared/utils/snowflake';
 import { WELCOME_MESSAGES } from '@/utils/constants';
-<<<<<<< HEAD
-import { Smartphone, Monitor } from 'lucide-react';
+import { Smartphone, Monitor,Settings} from 'lucide-react';
 import type { CompleteEventData } from '@/types/api';
-=======
-import { Smartphone, Monitor, Settings } from 'lucide-react';
->>>>>>> b3bb86260cd06ecefdeef144e024dcf1952aab6a
 
 export const ChatPanel: React.FC = () => {
   const { 
@@ -315,7 +311,7 @@ export const ChatPanel: React.FC = () => {
       <div className="flex flex-col h-full bg-white rounded-[28px] shadow-2xl overflow-hidden transform hover:shadow-3xl transition-all duration-300">
         {/* 顶部标题区域 */}
         <div className="flex-shrink-0 bg-gradient-to-br from-sky-400 via-blue-400 to-cyan-400 text-white px-6 py-4 flex items-center justify-between border-b-4 border-sky-500 shadow-lg">
-<<<<<<< HEAD
+
           {/* 左侧：Mock开关（开发调试用） */}
           <div className="flex items-center gap-2">
             {import.meta.env.DEV && (
@@ -332,7 +328,7 @@ export const ChatPanel: React.FC = () => {
           </div>
           
           {/* 中间：标题 */}
-=======
+
           <button
             onClick={handleOpenConfig}
             className="w-12 h-12 bg-white/20 hover:bg-white/30 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center"
@@ -340,7 +336,6 @@ export const ChatPanel: React.FC = () => {
           >
             <Settings className="w-6 h-6" />
           </button>
->>>>>>> b3bb86260cd06ecefdeef144e024dcf1952aab6a
           <h2 className="px-6 py-3 text-lg font-bold drop-shadow-lg font-kids">和AI小助手聊聊天吧</h2>
           
           {/* 右侧：切换按钮 */}

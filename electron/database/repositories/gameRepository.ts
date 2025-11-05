@@ -3,7 +3,7 @@
  * 单一职责：封装游戏表的数据库操作
  */
 import { getDatabase } from '../connection';
-import type { Game, GameVersion, CreateGameInput, UpdateGameInput } from '../models/Game';
+import type { Game, GameVersion, CreateGameInput, UpdateGameInput } from '../models/game';
 import logger from '../../utils/logger';
 
 export class GameRepository {
@@ -250,6 +250,9 @@ export class GameRepository {
     };
   }
 }
+
+
+
 
 
 

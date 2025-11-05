@@ -3,7 +3,7 @@
  * 演示如何正确使用两个核心接口
  */
 import { gameApi } from './api';
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '@shared/utils/snowflake';
 import type { 
   CompleteEventData, 
   GeneratingEventData, 

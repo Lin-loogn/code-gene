@@ -9,7 +9,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { useMascotAnimationStore } from '@/store/useMascotAnimationStore';
 import { Monitor, Image, RotateCcw, Gamepad2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '@shared/utils/snowflake';
 
 export const FunctionButtons: React.FC = () => {
   const navigate = useNavigate();
