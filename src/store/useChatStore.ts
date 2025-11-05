@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { ChatMessage } from '@/types';
-import { generateSnowflakeId } from '@/utils/snowflake';
+import { generateSnowflakeId } from '../../shared/utils/snowflake';
 
 interface ChatStore {
   // 状态

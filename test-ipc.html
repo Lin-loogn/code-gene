@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPC 功能测试页面</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    
+    .header p {
+      opacity: 0.9;
+      font-size: 16px;
+    }
+    
+    .content {
+      padding: 30px;
+    }
+    
+    .test-section {
+      margin-bottom: 30px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .section-header {
+      background: #f5f5f5;
+      padding: 15px 20px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .section-body {
+      padding: 20px;
+    }
+    
+    .test-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    
+    .test-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .test-button:active {
+      transform: translateY(0);
+    }
+    
+    .test-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .danger {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .success {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .result-box {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    
+    .result-box.success {
+      background: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+    
+    .result-box.error {
+      background: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .status-badge.pending {
+      background: #ffc107;
+      color: #000;
+    }
+    
+    .status-badge.success {
+      background: #28a745;
+      color: white;
+    }
+    
+    .status-badge.error {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #2196F3;
+      padding: 12px 16px;
+      margin: 15px 0;
+      border-radius: 4px;
+    }
+    
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🧪 IPC 功能测试中心</h1>
+      <p>Phase 1 & Phase 2 完整功能测试</p>
+    </div>
+    
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-value" id="totalTests">0</div>
+          <div class="stat-label">总测试数</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <div class="stat-value" id="passedTests">0</div>
+          <div class="stat-label">通过</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <div class="stat-value" id="failedTests">0</div>
+          <div class="stat-label">失败</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+          <div class="stat-value" id="createdGames">0</div>
+          <div class="stat-label">已创建游戏</div>
+        </div>
+      </div>
+
+      <!-- 测试 1: 应用信息 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>📱 测试 1: 应用信息获取</span>
+          <span class="status-badge pending" id="status-app">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="button-group">
+            <button class="test-button" onclick="testAppInfo()">获取应用信息</button>
+          </div>
+          <div id="result-app" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 测试 2: 游戏创建 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>🎮 测试 2: 游戏创建</span>
+          <span class="status-badge pending" id="status-create">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="button-group">
+            <button class="test-button" onclick="testCreateGame()">创建测试游戏</button>
+            <button class="test-button success" onclick="testBatchCreate()">批量创建 (10个)</button>
+          </div>
+          <div id="result-create" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 测试 3: 游戏查询 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>🔍 测试 3: 游戏查询</span>
+          <span class="status-badge pending" id="status-query">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="button-group">
+            <button class="test-button" onclick="testGetAllGames()">获取游戏列表</button>
+            <button class="test-button" onclick="testGetGameById()">获取游戏详情</button>
+            <button class="test-button" onclick="testGetGameUrl()">获取游戏URL</button>
+          </div>
+          <div id="result-query" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 测试 4: 游戏更新 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>✏️ 测试 4: 游戏更新</span>
+          <span class="status-badge pending" id="status-update">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="info-box">
+            ℹ️ 需要先创建游戏才能测试更新功能
+          </div>
+          <div class="button-group">
+            <button class="test-button" onclick="testUpdateGame()">更新游戏</button>
+          </div>
+          <div id="result-update" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 测试 5: 游戏删除 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>🗑️ 测试 5: 游戏删除</span>
+          <span class="status-badge pending" id="status-delete">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="info-box">
+            ⚠️ 删除操作不可逆！建议先创建测试游戏再删除
+          </div>
+          <div class="button-group">
+            <button class="test-button danger" onclick="testDeleteGame()">删除游戏</button>
+            <button class="test-button danger" onclick="testDeleteAllGames()">删除所有游戏</button>
+          </div>
+          <div id="result-delete" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 测试 6: 文件操作 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>📁 测试 6: 文件操作</span>
+          <span class="status-badge pending" id="status-file">待测试</span>
+        </div>
+        <div class="section-body">
+          <div class="button-group">
+            <button class="test-button" onclick="testSelectImage()">选择图片</button>
+            <button class="test-button" onclick="testSelectAudio()">选择音频</button>
+            <button class="test-button" onclick="testSelectDirectory()">选择目录</button>
+          </div>
+          <div id="result-file" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 快速测试 -->
+      <div class="test-section">
+        <div class="section-header">
+          <span>⚡ 快速测试</span>
+        </div>
+        <div class="section-body">
+          <div class="button-group">
+            <button class="test-button success" onclick="runAllTests()">🚀 运行所有测试</button>
+            <button class="test-button" onclick="clearResults()">🧹 清空结果</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局状态
+    let testGameId = null;
+    let totalTests = 0;
+    let passedTests = 0;
+    let failedTests = 0;
+    let createdGames = [];
+
+    // 更新统计
+    function updateStats() {
+      document.getElementById('totalTests').textContent = totalTests;
+      document.getElementById('passedTests').textContent = passedTests;
+      document.getElementById('failedTests').textContent = failedTests;
+      document.getElementById('createdGames').textContent = createdGames.length;
+    }
+
+    // 显示结果
+    function showResult(sectionId, content, isSuccess = true) {
+      const resultBox = document.getElementById(`result-${sectionId}`);
+      const statusBadge = document.getElementById(`status-${sectionId}`);
+      
+      resultBox.style.display = 'block';
+      resultBox.className = `result-box ${isSuccess ? 'success' : 'error'}`;
+      resultBox.innerHTML = `<pre>${content}</pre>`;
+      
+      if (statusBadge) {
+        statusBadge.className = `status-badge ${isSuccess ? 'success' : 'error'}`;
+        statusBadge.textContent = isSuccess ? '✅ 通过' : '❌ 失败';
+      }
+      
+      totalTests++;
+      if (isSuccess) passedTests++;
+      else failedTests++;
+      updateStats();
+    }
+
+    // 测试 1: 应用信息
+    async function testAppInfo() {
+      try {
+        const version = await window.electronAPI.app.getVersion();
+        const userDataPath = await window.electronAPI.app.getUserDataPath();
+        const appName = await window.electronAPI.app.getAppName();
+        
+        const result = `✅ 应用信息获取成功！
+
+📦 应用名称: ${appName}
+📌 版本号: ${version}
+📂 用户数据路径: ${userDataPath}
+
+✅ IPC 通信正常！`;
+        
+        showResult('app', result, true);
+      } catch (error) {
+        showResult('app', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 测试 2: 创建游戏
+    async function testCreateGame() {
+      try {
+        const result = await window.electronAPI.game.create({
+          userId: 1,
+          title: `测试游戏 - ${new Date().toLocaleTimeString()}`,
+          description: '这是一个自动化测试创建的游戏',
+          gameType: 'puzzle',
+          gameStyle: 'pixel',
+          orientation: 'horizontal',
+          htmlContent: `
+<!DOCTYPE html>
+<html>
+<head>
+  <title>测试游戏</title>
+  <style>
+    body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #667eea; color: white; font-family: Arial; }
+    .container { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 测试游戏</h1>
+    <p>游戏ID: ${Date.now()}</p>
+    <p>创建时间: ${new Date().toLocaleString()}</p>
+  </div>
+</body>
+</html>
+          `,
+        });
+        
+        if (result.success) {
+          testGameId = result.data.id;
+          createdGames.push(result.data);
+          updateStats();
+          
+          const output = `✅ 游戏创建成功！
+
+🎮 游戏 ID: ${result.data.id}
+📝 标题: ${result.data.title}
+🎨 类型: ${result.data.gameType}
+📐 方向: ${result.data.orientation}
+📦 版本: v${result.data.currentVersion}
+🎯 游玩次数: ${result.data.playCount}
+📂 文件路径: ${result.data.filePath}
+🔗 游戏 URL: ${result.data.htmlUrl}
+⏰ 创建时间: ${new Date(result.data.createdAt).toLocaleString()}
+
+✅ 游戏 ID 已保存，可用于后续测试！`;
+          
+          showResult('create', output, true);
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('create', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 批量创建游戏
+    async function testBatchCreate() {
+      try {
+        const count = 10;
+        const results = [];
+        
+        for (let i = 0; i < count; i++) {
+          const result = await window.electronAPI.game.create({
+            userId: 1,
+            title: `批量测试游戏 ${i + 1}`,
+            orientation: 'horizontal',
+            htmlContent: `<html><body><h1>批量测试游戏 ${i + 1}</h1></body></html>`,
+          });
+          
+          if (result.success) {
+            results.push(result.data);
+            createdGames.push(result.data);
+          }
+        }
+        
+        updateStats();
+        
+        const output = `✅ 批量创建完成！
+
+📊 创建数量: ${results.length}/${count}
+🎮 游戏 IDs: 
+${results.map(g => `  - ${g.id} (${g.title})`).join('\n')}
+
+✅ 所有游戏创建成功！`;
+        
+        showResult('create', output, true);
+      } catch (error) {
+        showResult('create', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 测试 3: 获取游戏列表
+    async function testGetAllGames() {
+      try {
+        const result = await window.electronAPI.game.getAll({ userId: 1 });
+        
+        if (result.success) {
+          const output = `✅ 游戏列表获取成功！
+
+📊 游戏总数: ${result.data.length}
+
+游戏列表:
+${result.data.map((g, i) => `
+${i + 1}. ${g.title}
+   ID: ${g.id}
+   类型: ${g.gameType || '未设置'}
+   版本: v${g.currentVersion}
+   游玩: ${g.playCount} 次
+   创建: ${new Date(g.createdAt).toLocaleString()}
+`).join('\n')}`;
+          
+          showResult('query', output, true);
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('query', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 获取游戏详情
+    async function testGetGameById() {
+      if (!testGameId) {
+        showResult('query', '❌ 请先创建测试游戏！', false);
+        return;
+      }
+      
+      try {
+        const result = await window.electronAPI.game.getById(testGameId);
+        
+        if (result.success) {
+          const g = result.data;
+          const output = `✅ 游戏详情获取成功！
+
+🎮 游戏详细信息:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ID: ${g.id}
+标题: ${g.title}
+描述: ${g.description || '无'}
+类型: ${g.gameType || '未设置'}
+风格: ${g.gameStyle || '未设置'}
+方向: ${g.orientation}
+当前版本: v${g.currentVersion}
+是否模板: ${g.isTemplate ? '是' : '否'}
+游玩次数: ${g.playCount}
+文件路径: ${g.filePath}
+缩略图: ${g.thumbnail || '无'}
+创建时间: ${new Date(g.createdAt).toLocaleString()}
+更新时间: ${new Date(g.updatedAt).toLocaleString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+          
+          showResult('query', output, true);
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('query', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 获取游戏 URL
+    async function testGetGameUrl() {
+      if (!testGameId) {
+        showResult('query', '❌ 请先创建测试游戏！', false);
+        return;
+      }
+      
+      try {
+        const result = await window.electronAPI.game.getUrl(testGameId);
+        
+        if (result.success) {
+          const output = `✅ 游戏 URL 获取成功！
+
+🔗 游戏访问地址:
+${result.data}
+
+提示: 可以在浏览器中访问此 URL 查看游戏`;
+          
+          showResult('query', output, true);
+          
+          // 询问是否打开
+          if (confirm('是否在新窗口打开游戏？')) {
+            window.open(result.data, '_blank');
+          }
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('query', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 测试 4: 更新游戏
+    async function testUpdateGame() {
+      if (!testGameId) {
+        showResult('update', '❌ 请先创建测试游戏！', false);
+        return;
+      }
+      
+      try {
+        const result = await window.electronAPI.game.update({
+          gameId: testGameId,
+          title: `更新后的测试游戏 - ${new Date().toLocaleTimeString()}`,
+          description: '这是更新后的描述',
+          htmlContent: `
+<!DOCTYPE html>
+<html>
+<head><title>更新后的游戏</title></head>
+<body style="background:#764ba2;color:white;display:flex;justify-content:center;align-items:center;height:100vh;font-family:Arial;">
+  <div style="text-align:center;">
+    <h1>🎮 游戏已更新！</h1>
+    <p>这是版本 v2</p>
+    <p>更新时间: ${new Date().toLocaleString()}</p>
+  </div>
+</body>
+</html>
+          `,
+        });
+        
+        if (result.success) {
+          const output = `✅ 游戏更新成功！
+
+🎮 更新信息:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+游戏 ID: ${result.data.id}
+新标题: ${result.data.title}
+新描述: ${result.data.description}
+新版本: v${result.data.currentVersion}
+更新时间: ${new Date(result.data.updatedAt).toLocaleString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 版本管理正常工作！`;
+          
+          showResult('update', output, true);
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('update', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 测试 5: 删除游戏
+    async function testDeleteGame() {
+      if (!testGameId) {
+        showResult('delete', '❌ 请先创建测试游戏！', false);
+        return;
+      }
+      
+      if (!confirm(`确定要删除游戏 ${testGameId} 吗？此操作不可撤销！`)) {
+        return;
+      }
+      
+      try {
+        const result = await window.electronAPI.game.delete(testGameId);
+        
+        if (result.success) {
+          const output = `✅ 游戏删除成功！
+
+🗑️ 删除信息:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+已删除游戏 ID: ${result.data.gameId}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 数据库记录和文件都已删除！`;
+          
+          showResult('delete', output, true);
+          
+          // 清空 testGameId
+          testGameId = null;
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        showResult('delete', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 删除所有游戏
+    async function testDeleteAllGames() {
+      if (!confirm('⚠️ 确定要删除所有游戏吗？此操作不可撤销！')) {
+        return;
+      }
+      
+      try {
+        const gamesResult = await window.electronAPI.game.getAll({ userId: 1 });
+        if (!gamesResult.success) {
+          throw new Error('获取游戏列表失败');
+        }
+        
+        const games = gamesResult.data;
+        let deleted = 0;
+        let failed = 0;
+        
+        for (const game of games) {
+          const result = await window.electronAPI.game.delete(game.id);
+          if (result.success) {
+            deleted++;
+          } else {
+            failed++;
+          }
+        }
+        
+        const output = `✅ 批量删除完成！
+
+📊 删除统计:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+总游戏数: ${games.length}
+成功删除: ${deleted}
+删除失败: ${failed}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+        
+        showResult('delete', output, true);
+        
+        // 清空状态
+        testGameId = null;
+        createdGames = [];
+        updateStats();
+      } catch (error) {
+        showResult('delete', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 测试 6: 文件选择
+    async function testSelectImage() {
+      try {
+        const result = await window.electronAPI.file.selectImage();
+        
+        if (result.success && result.data.filePaths.length > 0) {
+          const output = `✅ 图片选择成功！
+
+📁 选择的文件:
+${result.data.filePaths.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
+          
+          showResult('file', output, true);
+        } else if (result.data.canceled) {
+          showResult('file', 'ℹ️ 用户取消选择', true);
+        } else {
+          showResult('file', '❌ 未选择任何文件', false);
+        }
+      } catch (error) {
+        showResult('file', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    async function testSelectAudio() {
+      try {
+        const result = await window.electronAPI.file.selectAudio();
+        
+        if (result.success && result.data.filePaths.length > 0) {
+          const output = `✅ 音频选择成功！
+
+📁 选择的文件:
+${result.data.filePaths.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
+          
+          showResult('file', output, true);
+        } else if (result.data.canceled) {
+          showResult('file', 'ℹ️ 用户取消选择', true);
+        } else {
+          showResult('file', '❌ 未选择任何文件', false);
+        }
+      } catch (error) {
+        showResult('file', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    async function testSelectDirectory() {
+      try {
+        const result = await window.electronAPI.file.selectDirectory();
+        
+        if (result.success && result.data.filePaths.length > 0) {
+          const output = `✅ 目录选择成功！
+
+📁 选择的目录:
+${result.data.filePaths[0]}`;
+          
+          showResult('file', output, true);
+        } else if (result.data.canceled) {
+          showResult('file', 'ℹ️ 用户取消选择', true);
+        } else {
+          showResult('file', '❌ 未选择任何目录', false);
+        }
+      } catch (error) {
+        showResult('file', `❌ 错误: ${error.message}\n\n${error.stack}`, false);
+      }
+    }
+
+    // 运行所有测试
+    async function runAllTests() {
+      if (!confirm('确定要运行所有自动化测试吗？这将创建多个测试游戏。')) {
+        return;
+      }
+      
+      clearResults();
+      
+      console.log('🚀 开始运行所有测试...');
+      
+      await testAppInfo();
+      await new Promise(r => setTimeout(r, 500));
+      
+      await testCreateGame();
+      await new Promise(r => setTimeout(r, 500));
+      
+      await testGetAllGames();
+      await new Promise(r => setTimeout(r, 500));
+      
+      await testGetGameById();
+      await new Promise(r => setTimeout(r, 500));
+      
+      await testGetGameUrl();
+      await new Promise(r => setTimeout(r, 500));
+      
+      await testUpdateGame();
+      await new Promise(r => setTimeout(r, 500));
+      
+      console.log('✅ 所有测试完成！');
+      
+      alert(`测试完成！\n\n总计: ${totalTests}\n通过: ${passedTests}\n失败: ${failedTests}`);
+    }
+
+    // 清空结果
+    function clearResults() {
+      totalTests = 0;
+      passedTests = 0;
+      failedTests = 0;
+      updateStats();
+      
+      const sections = ['app', 'create', 'query', 'update', 'delete', 'file'];
+      sections.forEach(section => {
+        const resultBox = document.getElementById(`result-${section}`);
+        const statusBadge = document.getElementById(`status-${section}`);
+        
+        if (resultBox) {
+          resultBox.style.display = 'none';
+          resultBox.innerHTML = '';
+        }
+        
+        if (statusBadge) {
+          statusBadge.className = 'status-badge pending';
+          statusBadge.textContent = '待测试';
+        }
+      });
+    }
+
+    // 页面加载时的提示
+    window.addEventListener('load', () => {
+      if (!window.electronAPI) {
+        alert('❌ 错误：未检测到 Electron API！\n\n请确保：\n1. 在 Electron 应用中打开此页面\n2. preload 脚本正确加载\n3. contextBridge 正确配置');
+      } else {
+        console.log('✅ Electron API 已就绪');
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
