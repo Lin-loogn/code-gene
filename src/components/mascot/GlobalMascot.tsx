@@ -184,17 +184,14 @@ export const GlobalMascot: React.FC = () => {
       const panel = event.detail.panel;
       
       if (!isDragging) {
-        lastFocusedPanelRef.current = panel;
+        // 只有当聚焦改变（换焦）且吉祥物在当前聚焦侧时，才移动到另一侧
+        const previousPanel = lastFocusedPanelRef.current;
         const currentSide = getMascotSide();
-        let targetPanel: 'chat' | 'game' | null = null;
         
-        if (panel === 'chat' && currentSide === 'chat') {
-          targetPanel = 'game';
-        } else if (panel === 'game' && currentSide === 'game') {
-          targetPanel = 'chat';
-        }
-        
-        if (targetPanel) {
+        // 只有换焦时（之前聚焦和当前聚焦不同）才会移动
+        if (previousPanel !== panel && currentSide === panel) {
+          // 吉祥物在当前聚焦侧，移动到另一侧
+          const targetPanel = panel === 'chat' ? 'game' : 'chat';
           const newPos = calculateDevelopmentPanelCenter(targetPanel);
           setGlobalPosition(newPos);
           
@@ -203,6 +200,9 @@ export const GlobalMascot: React.FC = () => {
             triggerFocusMove();
           });
         }
+        
+        // 更新最后聚焦的面板
+        lastFocusedPanelRef.current = panel;
       }
       
       setFocusedPanel(panel);
@@ -237,19 +237,8 @@ export const GlobalMascot: React.FC = () => {
   // 页面切换时触发快速位移动画
   useEffect(() => {
     if (scene !== currentScene) {
-      // 只有切换到游戏开发页面时才改变位置
-      const isEnteringDevelopment = scene === 'development' && currentScene !== 'development';
-      
-      if (isEnteringDevelopment) {
-        // 切换到游戏开发页面，设置目标位置在游戏面板中心
-        const targetPosition = calculateDevelopmentPanelCenter('game');
-        setFocusedPanel('chat');
-        lastFocusedPanelRef.current = 'chat';
-        transitionToScene(scene, targetPosition);
-      } else {
-        // 其他情况，只更新场景，不改变位置
-        setCurrentScene(scene);
-      }
+      // 所有页面切换，只更新场景，不改变位置
+      setCurrentScene(scene);
       
       // 触发快速位移动画（页面切换）
       if (isInitializedRef.current) {
@@ -258,7 +247,30 @@ export const GlobalMascot: React.FC = () => {
         });
       }
     }
-  }, [scene, currentScene, transitionToScene, calculateDevelopmentPanelCenter, gameAspectRatio, setCurrentScene, setFocusedPanel]);
+  }, [scene, currentScene, setCurrentScene]);
+  
+  // 监听配置覆盖层关闭事件，移动吉祥物到游戏面板中心并聚焦到AI聊天
+  useEffect(() => {
+    if (scene !== 'development') return;
+    
+    const handleConfigOverlayClosed = () => {
+      // 移动吉祥物到游戏面板中心
+      const targetPosition = calculateDevelopmentPanelCenter('game');
+      setGlobalPosition(targetPosition);
+      setFocusedPanel('chat');
+      lastFocusedPanelRef.current = 'chat';
+      
+      // 触发聚焦位移动画
+      import('@/utils/mascotAnimationTriggers').then(({ triggerFocusMove }) => {
+        triggerFocusMove();
+      });
+    };
+    
+    window.addEventListener('config-overlay-closed' as any, handleConfigOverlayClosed);
+    return () => {
+      window.removeEventListener('config-overlay-closed' as any, handleConfigOverlayClosed);
+    };
+  }, [scene, calculateDevelopmentPanelCenter, setGlobalPosition, setFocusedPanel]);
   
   // 处理位置变化（拖动）
   const handlePositionChange = (newPosition: { x: number; y: number }) => {

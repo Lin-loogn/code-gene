@@ -3,7 +3,7 @@
  * 单一职责：展示问题和选项，处理用户选择
  */
 import React from 'react';
-import { ArrowLeft, Gamepad2, MousePointer2 } from 'lucide-react';
+import { ArrowLeft, MousePointer2 } from 'lucide-react';
 import { ConfigOption, ConfigStep } from '@/types/config';
 import { ConfigOptionButton } from './ConfigOptionButton';
 import { getQuestionData } from '@/utils/questionData';
@@ -28,20 +28,20 @@ export const ConfigQuestion: React.FC<ConfigQuestionProps> = ({
   const question = getQuestionData(currentStep);
 
   return (
-    <>
+    <div className="flex-1 flex flex-col relative w-full min-h-0">
+      {/* 返回按钮 - 固定在左上角 */}
+      {currentStep !== 'initial' && (
+        <button
+          onClick={onBack}
+          className="absolute top-0 left-0 z-10 flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          <span className="font-medium">返回上一步</span>
+        </button>
+      )}
+
       {/* 框的头部 - 固定 */}
       <div className="flex-shrink-0 p-8 pb-4">
-        {/* 返回按钮 */}
-        {currentStep !== 'initial' && (
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-6 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">返回上一步</span>
-          </button>
-        )}
-
         {/* 问题标题 - 统一高度 */}
         <div className="h-16 flex items-center justify-center">
           <h2 className="text-2xl font-bold text-gray-800 text-center">
@@ -50,10 +50,10 @@ export const ConfigQuestion: React.FC<ConfigQuestionProps> = ({
         </div>
       </div>
 
-      {/* 框的内容区域 - 可滚动 */}
-      <div className="flex-1 overflow-y-auto px-8 pb-20">
+      {/* 框的内容区域 - 可滚动，占满宽度 */}
+      <div className="flex-1 overflow-y-auto px-8 pb-8 min-h-0">
         {/* 选项列表 */}
-        <div className="space-y-4 mb-8">
+        <div className="space-y-4">
           {question.options.map((option) => (
             <ConfigOptionButton
               key={option.id}
@@ -65,19 +65,7 @@ export const ConfigQuestion: React.FC<ConfigQuestionProps> = ({
         </div>
       </div>
 
-      {/* 固定在框右下角的按钮 */}
-      {currentStep === 'gameControl' && (
-        <div className="absolute bottom-6 right-6">
-          <button
-            onClick={onStartDevelopment}
-            className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 flex items-center gap-2"
-          >
-            <Gamepad2 className="w-5 h-5" />
-            立刻开始
-          </button>
-        </div>
-      )}
-
+      {/* recentGames步骤的查看更多按钮 */}
       {currentStep === 'recentGames' && (
         <div className="absolute bottom-6 right-6">
           <button
@@ -89,6 +77,6 @@ export const ConfigQuestion: React.FC<ConfigQuestionProps> = ({
           </button>
         </div>
       )}
-    </>
+    </div>
   );
 };

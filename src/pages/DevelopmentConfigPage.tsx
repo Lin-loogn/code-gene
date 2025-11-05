@@ -10,6 +10,8 @@ import { ConfigStep } from '@/components/config/types';
 import { useDevelopmentConfigStore } from '@/store/useDevelopmentConfigStore';
 import { useUIStore } from '@/store/useUIStore';
 import { GameType, GameStyle, GameOrientation, GameControl } from '@/types';
+import { GameLibraryBackgroundLeft, GameLibraryBackgroundRight } from '@/components/game-library';
+import { getQuestionData } from '@/utils/questionData';
 
 export const DevelopmentConfigPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,14 +29,42 @@ export const DevelopmentConfigPage: React.FC = () => {
   // 使用UI状态管理
   const { setGameAspectRatio } = useUIStore();
 
-  // 处理开始开发
+  // 处理开始开发（直接开始或立刻开始）
   const handleStartDevelopment = () => {
-    // 根据游戏方向设置默认宽高比
-    const gameOrientation = selectedOptions.gameOrientation?.id;
-    if (gameOrientation === 'landscape') {
-      setGameAspectRatio('16:9');
-    } else if (gameOrientation === 'portrait') {
-      setGameAspectRatio('9:16');
+    // 获取所有需要的配置步骤
+    const configSteps: ConfigStep[] = ['gameOrientation', 'gameType', 'gameStyle', 'gameControl'];
+    
+    // 创建新的选项对象，为未选择的选项设置默认值（第一个选项）
+    const finalOptions = { ...selectedOptions };
+    configSteps.forEach(step => {
+      if (!finalOptions[step]) {
+        // 获取该步骤的第一个选项
+        const questionData = getQuestionData(step);
+        if (questionData.options.length > 0) {
+          const firstOption = questionData.options[0];
+          finalOptions[step] = firstOption;
+        }
+      }
+    });
+    
+    // 应用所有配置（包括已选择和默认值）
+    if (finalOptions.gameOrientation) {
+      setGameOrientation(finalOptions.gameOrientation.id as GameOrientation);
+      // 根据游戏方向设置宽高比
+      if (finalOptions.gameOrientation.id === 'landscape') {
+        setGameAspectRatio('16:9');
+      } else if (finalOptions.gameOrientation.id === 'portrait') {
+        setGameAspectRatio('9:16');
+      }
+    }
+    if (finalOptions.gameType) {
+      setGameType(finalOptions.gameType.id as GameType);
+    }
+    if (finalOptions.gameStyle) {
+      setGameStyle(finalOptions.gameStyle.id as GameStyle);
+    }
+    if (finalOptions.gameControl) {
+      setGameControl(finalOptions.gameControl.id as GameControl);
     }
     
     navigate('/development');
@@ -104,14 +134,20 @@ export const DevelopmentConfigPage: React.FC = () => {
         {/* 左侧空白区域 - 吉祥物会显示在这里 */}
         <div className="flex-1 flex-shrink-0 relative flex items-center justify-center">
           {/* 吉祥物由全局 GlobalMascot 渲染 */}
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundLeft />
         </div>
         
         {/* 中间配置区域 - 居中显示，固定最大宽度 */}
-        <div className="flex-shrink-0 flex flex-col overflow-hidden relative" style={{ width: '1200px', maxWidth: 'calc(100vw - 96px)' }}>
+        <div 
+          className="flex-shrink-0 flex flex-col overflow-hidden relative bg-white rounded-3xl shadow-2xl border-4 border-white/50 p-10" 
+          style={{ width: '1200px', maxWidth: 'calc(100vw - 96px)' }}
+        >
           {/* 页面标题 */}
           <ConfigPageHeader 
             onStartDevelopment={handleStartDevelopment}
-            isConfigComplete={false}
+            currentStep={currentStep}
+            selectedOptions={selectedOptions}
           />
           
           {/* 配置面板 */}
@@ -127,6 +163,8 @@ export const DevelopmentConfigPage: React.FC = () => {
         
         {/* 右侧空白区域 - 与左侧等宽 */}
         <div className="flex-1 flex-shrink-0 relative">
+          {/* 装饰背景 */}
+          <GameLibraryBackgroundRight />
         </div>
       </div>
     </div>

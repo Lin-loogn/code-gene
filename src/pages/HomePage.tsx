@@ -33,7 +33,7 @@ export const HomePage: React.FC = () => {
       color: 'from-orange-400 to-pink-400',
       bgColor: 'bg-gradient-to-br from-orange-50 to-pink-50',
       borderColor: 'border-orange-300',
-      onClick: () => navigate('/config'),
+      onClick: () => navigate('/development'),
       emoji: '✨',
     },
     {

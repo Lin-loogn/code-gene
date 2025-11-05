@@ -54,8 +54,8 @@ export const Header: React.FC = () => {
           />
           <NavButton 
             label="✨ 魔法工坊" 
-            active={isActive('/config')}
-            onClick={() => handleNavigation('/config')}
+            active={isActive('/development')}
+            onClick={() => handleNavigation('/development')}
           />
           <NavButton 
             label="🤔 小助手" 
